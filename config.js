@@ -112,10 +112,14 @@ window.DETAILCALC_CONFIG = {
     offerPrice: "9 900 ₽"
   },
 
-  // Подключение к бесплатному бэкенду (Cloudflare Worker) для заявок в Telegram и сквозной аналитики
-  // После деплоя воркера впишите сюда URL вида "https://detailcalc-bot.<ваш-логин>.workers.dev"
+  // Подключение к облачному бэкенду для заявок в Telegram и сквозной аналитики.
+  // Поддерживается автоматический failover: сначала пробуется основной RU-доступный URL (без VPN),
+  // при недоступности — резервный URL (с VPN). Работает 24/7 независимо от ноутбука.
   backend: {
     apiUrl: "https://app.detailcalc-pro.workers.dev",
+    apiUrls: [
+      "https://app.detailcalc-pro.workers.dev"
+    ],
     studioChatId: "" // Опционально: Telegram ID владельца конкретной студии для мгновенных заявок
   }
 };

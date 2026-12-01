@@ -18,7 +18,15 @@
       const saved = localStorage.getItem(STORAGE_KEYS.config);
       if (saved) {
         const parsed = JSON.parse(saved);
+        const freshBackend = JSON.parse(JSON.stringify(base.backend || {}));
         Object.assign(base, parsed);
+        // Всегда берём актуальные backend API endpoints из свежего config.js,
+        // чтобы старый localStorage не возвращал заблокированный URL
+        base.backend = Object.assign(
+          {},
+          freshBackend,
+          parsed.backend && parsed.backend.studioChatId ? { studioChatId: parsed.backend.studioChatId } : {}
+        );
       }
     } catch (_) {}
 
@@ -138,17 +146,58 @@
 
   let analytics = loadAnalytics();
 
-  function sendBackendPayload(path, payload) {
-    const apiUrl = config.backend && config.backend.apiUrl ? config.backend.apiUrl.replace(/\/$/, '') : '';
-    if (!apiUrl) return;
+  function getBackendEndpoints() {
+    const backend = config.backend || {};
+    const list = [];
+    if (Array.isArray(backend.apiUrls)) {
+      backend.apiUrls.forEach((u) => {
+        if (typeof u === 'string' && u.trim()) list.push(u.trim().replace(/\/$/, ''));
+      });
+    }
+    if (typeof backend.apiUrl === 'string' && backend.apiUrl.trim()) {
+      list.push(backend.apiUrl.trim().replace(/\/$/, ''));
+    }
+    return Array.from(new Set(list));
+  }
+
+  async function postWithTimeout(url, bodyStr, timeoutMs, allowKeepalive) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
-      fetch(`${apiUrl}${path}`, {
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        keepalive: true
-      }).catch(() => {});
-    } catch (_) {}
+        body: bodyStr,
+        keepalive: Boolean(allowKeepalive && bodyStr.length < 55000),
+        signal: controller ? controller.signal : undefined
+      });
+      return res.ok;
+    } catch (_) {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function sendBackendPayload(path, payload) {
+    const endpoints = getBackendEndpoints();
+    if (!endpoints.length) return;
+    const bodyStr = JSON.stringify(payload);
+    const isBooking = path === '/api/booking';
+    const timeoutMs = isBooking ? 10000 : 6000;
+    const allowKeepalive = !isBooking;
+
+    // Последовательный failover: сначала основной RU-endpoint (без VPN),
+    // если не ответил — автоматический переход на резервный (с VPN / глобальный).
+    (async () => {
+      for (const base of endpoints) {
+        const url = base.includes('functions.yandexcloud.net')
+          ? `${base}?path=${encodeURIComponent(path)}`
+          : `${base}${path}`;
+        const ok = await postWithTimeout(url, bodyStr, timeoutMs, allowKeepalive);
+        if (ok) return;
+      }
+    })().catch(() => {});
   }
 
   function trackEvent(metric) {
