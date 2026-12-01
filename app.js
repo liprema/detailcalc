@@ -160,13 +160,13 @@
     return Array.from(new Set(list));
   }
 
-  async function postWithTimeout(url, bodyStr, timeoutMs, allowKeepalive) {
+  async function postWithTimeout(url, bodyStr, contentType, timeoutMs, allowKeepalive) {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': contentType },
         body: bodyStr,
         keepalive: Boolean(allowKeepalive && bodyStr.length < 55000),
         signal: controller ? controller.signal : undefined
@@ -191,10 +191,15 @@
     // если не ответил — автоматический переход на резервный (с VPN / глобальный).
     (async () => {
       for (const base of endpoints) {
-        const url = base.includes('functions.yandexcloud.net')
-          ? `${base}?path=${encodeURIComponent(path)}`
-          : `${base}${path}`;
-        const ok = await postWithTimeout(url, bodyStr, timeoutMs, allowKeepalive);
+        const isGas = base.includes('script.google.com');
+        const url = isGas
+          ? base
+          : base.includes('functions.yandexcloud.net')
+            ? `${base}?path=${encodeURIComponent(path)}`
+            : `${base}${path}`;
+        const reqBody = isGas ? JSON.stringify({ path, payload }) : bodyStr;
+        const contentType = isGas ? 'text/plain;charset=utf-8' : 'application/json';
+        const ok = await postWithTimeout(url, reqBody, contentType, timeoutMs, allowKeepalive);
         if (ok) return;
       }
     })().catch(() => {});
