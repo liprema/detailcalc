@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-accent="gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>APEX DETAILING — Интерактивный 3D-конфигуратор детейлинга</title>
+  <meta name="description" content="Рассчитайте точную стоимость оклейки полиуретановой плёнкой, полировки, керамики и химчистки вашего авто за 30 секунд." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" id="brandInitials">AD</div>
+        <div>
+          <div class="brand-title">
+            <span id="brandNameDisplay">APEX DETAILING</span>
+            <span class="rating-pill">★ <span id="brandRatingDisplay">4.9</span></span>
+          </div>
+          <div class="brand-sub" id="brandSubDisplay">Москва · Сити / Кутузовский · 1 400+ авто</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="segmented" role="tablist" aria-label="Режим работы">
+          <button class="seg-btn active" id="modeClientBtn" type="button">
+            <span>Конфигуратор</span>
+          </button>
+          <button class="seg-btn" id="modeAdminBtn" type="button">
+            <span>Кабинет студии</span>
+            <span class="badge-count" id="ordersBadge">2</span>
+          </button>
+        </div>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="Сменить стиль бокса (Тёмный / Шоурум)" aria-label="Сменить тему">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         CLIENT CONFIGURATOR VIEW
+         =================================================================== -->
+    <main id="clientView" class="client-view">
+      <div class="workspace-grid">
+        <!-- LEFT: INTERACTIVE AUTOMOTIVE STUDIO STAGE -->
+        <section class="card studio-stage" id="studioStage">
+          <div class="led-tunnel" aria-hidden="true"></div>
+          <div class="led-tube t1" aria-hidden="true"></div>
+          <div class="led-tube t2" aria-hidden="true"></div>
+
+          <div class="stage-header">
+            <div class="stage-badge">
+              <span class="live-dot"></span>
+              <span>Нажмите на любую зону автомобиля</span>
+            </div>
+
+            <div class="segmented" aria-label="Ракурс модели">
+              <button class="seg-btn active" id="viewTopBtn" type="button">Сверху</button>
+              <button class="seg-btn" id="viewSideBtn" type="button">Сбоку</button>
+            </div>
+          </div>
+
+          <div class="car-viewport" id="carViewport">
+            <div class="car-rig" id="carRig">
+              <!-- TOP-DOWN ARCHITECTURAL LUXURY GT COUPE SVG -->
+              <svg id="carSvgTop" class="car-svg" viewBox="0 0 360 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="carPaintGloss" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--car-body-top)"/>
+                    <stop offset="48%" stop-color="var(--car-body-mid)"/>
+                    <stop offset="100%" stop-color="var(--car-body-bot)"/>
+                  </linearGradient>
+                  <linearGradient id="carPaintSatin" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--car-satin-top)"/>
+                    <stop offset="100%" stop-color="var(--car-satin-bot)"/>
+                  </linearGradient>
+                  <linearGradient id="carGlassGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stop-color="var(--car-glass-2)"/>
+                    <stop offset="55%" stop-color="var(--car-glass-1)"/>
+                    <stop offset="100%" stop-color="var(--car-glass-2)"/>
+                  </linearGradient>
+                  <linearGradient id="studioOverhead" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="ceramicSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+                    <stop offset="45%" stop-color="#ffffff" stop-opacity="0.32"/>
+                    <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </linearGradient>
+                  <filter id="headlightGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="5" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                  <filter id="taillightGlow" x="-30%" y="-80%" width="160%" height="260%">
+                    <feGaussianBlur stdDeviation="5" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                  <clipPath id="carBodyClip">
+                    <path d="M180 28 C236 28 272 52 284 96 C294 134 295 178 294 218 L294 374 C295 426 290 474 274 504 C258 528 226 536 180 536 C134 536 102 528 86 504 C70 474 65 426 66 374 L66 218 C65 178 66 134 76 96 C88 52 124 28 180 28 Z"/>
+                  </clipPath>
+                </defs>
+
+                <!-- Ambient floor contact shadow -->
+                <ellipse cx="180" cy="286" rx="134" ry="254" fill="#000" opacity="0.34"/>
+
+                <!-- Side Mirrors -->
+                <path d="M68 186 C48 182 40 190 44 198 C48 206 62 204 71 200 Z" fill="url(#carPaintGloss)" stroke="var(--car-stroke)" stroke-width="1.4"/>
+                <path d="M292 186 C312 182 320 190 316 198 C312 206 298 204 289 200 Z" fill="url(#carPaintGloss)" stroke="var(--car-stroke)" stroke-width="1.4"/>
+
+                <!-- Main Sculpted GT Body -->
+                <path id="topBodyPath"
+                  d="M180 28 C236 28 272 52 284 96 C294 134 295 178 294 218 L294 374 C295 426 290 474 274 504 C258 528 226 536 180 536 C134 536 102 528 86 504 C70 474 65 426 66 374 L66 218 C65 178 66 134 76 96 C88 52 124 28 180 28 Z"
+                  fill="url(#carPaintGloss)" stroke="var(--car-stroke)" stroke-width="1.8"/>
+
+                <!-- Sculpted studio contour lines -->
+                <path d="M126 66 C134 114 130 156 116 184" stroke="var(--car-detail)" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M234 66 C226 114 230 156 244 184" stroke="var(--car-detail)" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M88 222 C84 286 84 344 92 406" stroke="var(--car-detail)" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M272 222 C276 286 276 344 268 406" stroke="var(--car-detail)" stroke-width="1.3" stroke-linecap="round"/>
+
+                <!-- Overhead studio light strip reflection -->
+                <rect x="166" y="34" width="28" height="496" rx="14" fill="url(#studioOverhead)" clip-path="url(#carBodyClip)" opacity="0.55"/>
+
+                <!-- Front Windshield -->
+                <path d="M104 180 C128 164 232 164 256 180 L242 238 C218 228 142 228 118 238 Z"
+                  fill="url(#carGlassGrad)" stroke="var(--car-stroke)" stroke-width="1.2"/>
+
+                <!-- Panoramic Glass Roof & Cockpit -->
+                <path d="M118 242 C144 234 216 234 242 242 L236 372 C214 380 146 380 124 372 Z"
+                  fill="url(#carGlassGrad)" stroke="var(--car-detail)" stroke-width="1.2"/>
+                <!-- Subtle interior seats silhouette inside cabin -->
+                <rect x="134" y="258" width="36" height="46" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.08)"/>
+                <rect x="190" y="258" width="36" height="46" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.08)"/>
+                <rect x="136" y="320" width="88" height="36" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.07)"/>
+
+                <!-- Rear Fastback Window -->
+                <path d="M124 376 C148 384 212 384 236 376 L248 446 C224 462 136 462 112 446 Z"
+                  fill="url(#carGlassGrad)" stroke="var(--car-stroke)" stroke-width="1.2"/>
+
+                <!-- LED Headlights -->
+                <path d="M88 86 C96 62 114 48 134 44 C126 60 112 76 92 92 Z" fill="#e0f2fe" filter="url(#headlightGlow)"/>
+                <path d="M272 86 C264 62 246 48 226 44 C234 60 248 76 268 92 Z" fill="#e0f2fe" filter="url(#headlightGlow)"/>
+
+                <!-- Full-width Porsche-style LED Taillight Bar -->
+                <path d="M100 508 C134 522 226 522 260 508" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round" filter="url(#taillightGlow)"/>
+                <path d="M106 509 C136 520 224 520 254 509" stroke="#fca5a5" stroke-width="1.4" stroke-linecap="round"/>
+
+                <!-- Ceramic 9H Animated Gloss Sheen Layer -->
+                <g class="ceramic-sheen" clip-path="url(#carBodyClip)">
+                  <rect class="ceramic-beam" x="0" y="0" width="160" height="580" fill="url(#ceramicSweepGrad)" transform="skewX(-18)"/>
+                </g>
+
+                <!-- INTERACTIVE CLICKABLE ZONES (TOP VIEW) -->
+                <!-- 1. Front Bumper & Headlights -->
+                <path class="car-zone" data-zone="bumper_front"
+                  d="M84 82 C98 44 134 28 180 28 C226 28 262 44 276 82 C254 66 218 62 180 62 C142 62 106 66 84 82 Z"/>
+
+                <!-- 2. Hood -->
+                <path class="car-zone" data-zone="hood"
+                  d="M114 68 C136 62 224 62 246 68 L252 174 C224 162 136 162 108 174 Z"/>
+
+                <!-- 3. Front Fenders & Mirrors (combined group) -->
+                <g class="car-zone" data-zone="fenders_front">
+                  <path d="M82 86 C100 72 112 68 112 72 L106 176 L67 212 C66 166 70 116 82 86 Z"/>
+                  <path d="M278 86 C260 72 248 68 248 72 L254 176 L293 212 C294 166 290 116 278 86 Z"/>
+                  <path d="M68 186 C48 182 40 190 44 198 C48 206 62 204 71 200 Z"/>
+                  <path d="M292 186 C312 182 320 190 316 198 C312 206 298 204 289 200 Z"/>
+                </g>
+
+                <!-- 4. Roof & Pillars -->
+                <path class="car-zone" data-zone="roof"
+                  d="M104 180 C128 164 232 164 256 180 L248 240 L112 240 Z M108 242 L118 242 L124 374 L112 446 L100 400 L100 242 Z M252 242 L242 242 L236 374 L248 446 L260 400 L260 242 Z"/>
+
+                <!-- 5. Doors & Sills (both sides) -->
+                <g class="car-zone" data-zone="doors">
+                  <path d="M66 214 L106 184 L102 394 L66 382 Z"/>
+                  <path d="M294 214 L254 184 L258 394 L294 382 Z"/>
+                </g>
+
+                <!-- 6. Rear Bumper & Quarters -->
+                <path class="car-zone" data-zone="rear"
+                  d="M66 386 L104 398 L112 448 C136 464 224 464 248 448 L256 398 L294 386 C294 440 288 482 272 506 C254 530 222 536 180 536 C138 536 106 530 88 506 C72 482 66 440 66 386 Z"/>
+
+                <!-- 7. Interior / Cabin -->
+                <path class="car-zone" data-zone="interior"
+                  d="M120 244 C144 236 216 236 240 244 L234 370 C212 378 148 378 126 370 Z"/>
+              </svg>
+
+              <!-- SIDE PROFILE LUXURY GT SVG -->
+              <svg id="carSvgSide" class="car-svg" viewBox="0 0 560 280" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+                <defs>
+                  <linearGradient id="sideBodyGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="var(--car-body-top)"/>
+                    <stop offset="55%" stop-color="var(--car-body-mid)"/>
+                    <stop offset="100%" stop-color="var(--car-body-bot)"/>
+                  </linearGradient>
+                  <linearGradient id="sideBodySatin" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="var(--car-satin-top)"/>
+                    <stop offset="100%" stop-color="var(--car-satin-bot)"/>
+                  </linearGradient>
+                  <linearGradient id="sideGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--car-glass-2)"/>
+                    <stop offset="100%" stop-color="var(--car-glass-1)"/>
+                  </linearGradient>
+                  <clipPath id="sideCarClip">
+                    <path d="M46 184 C44 152 68 126 116 116 L178 106 C216 74 268 58 340 62 C398 65 446 88 486 114 L516 128 C524 138 524 166 514 184 L468 188 C462 152 406 152 400 188 L174 188 C168 152 112 152 106 188 Z"/>
+                  </clipPath>
+                </defs>
+
+                <!-- Studio Floor Line & Shadow -->
+                <ellipse cx="284" cy="222" rx="242" ry="16" fill="#000" opacity="0.38"/>
+                <line x1="20" y1="224" x2="540" y2="224" stroke="var(--car-detail)" stroke-width="1"/>
+
+                <!-- Main Side Silhouette -->
+                <path id="sideBodyPath"
+                  d="M46 184 C44 152 68 126 116 116 L178 106 C216 74 268 58 340 62 C398 65 446 88 486 114 L516 128 C524 138 524 166 514 184 L468 188 C462 152 406 152 400 188 L174 188 C168 152 112 152 106 188 Z"
+                  fill="url(#sideBodyGloss)" stroke="var(--car-stroke)" stroke-width="1.8"/>
+
+                <!-- Side Windows -->
+                <path d="M196 108 C228 80 274 70 338 72 C382 74 420 88 446 108 L196 108 Z"
+                  fill="url(#sideGlass)" stroke="var(--car-stroke)" stroke-width="1.3"/>
+                <line x1="312" y1="71" x2="306" y2="108" stroke="var(--car-stroke)" stroke-width="2"/>
+
+                <!-- Character body crease -->
+                <path d="M126 144 C224 136 352 134 486 138" stroke="var(--car-detail)" stroke-width="1.4" stroke-linecap="round"/>
+
+                <!-- Front LED Headlight & Rear Taillight -->
+                <path d="M56 146 C72 134 94 128 112 132 C98 142 78 148 56 146 Z" fill="#e0f2fe"/>
+                <path d="M500 132 L520 136 L518 146 L496 142 Z" fill="#ef4444"/>
+
+                <!-- Ceramic Sheen -->
+                <g class="ceramic-sheen" clip-path="url(#sideCarClip)">
+                  <rect class="ceramic-beam" x="0" y="40" width="140" height="200" fill="url(#ceramicSweepGrad)" transform="skewX(-22)"/>
+                </g>
+
+                <!-- Wheels + Accent Brake Calipers -->
+                <g>
+                  <circle cx="140" cy="188" r="34" fill="#0b0d14" stroke="var(--car-stroke)" stroke-width="2.5"/>
+                  <circle cx="140" cy="188" r="23" fill="#181d2b" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                  <path d="M153 176 A18 18 0 0 1 153 200" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="140" cy="188" r="6" fill="var(--accent)"/>
+                </g>
+                <g>
+                  <circle cx="434" cy="188" r="34" fill="#0b0d14" stroke="var(--car-stroke)" stroke-width="2.5"/>
+                  <circle cx="434" cy="188" r="23" fill="#181d2b" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                  <path d="M421 176 A18 18 0 0 0 421 200" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="434" cy="188" r="6" fill="var(--accent)"/>
+                </g>
+
+                <!-- Interactive Clickable Zones (Side View) -->
+                <path class="car-zone" data-zone="bumper_front" d="M46 184 C44 152 66 128 106 118 L106 188 Z"/>
+                <path class="car-zone" data-zone="hood" d="M92 122 L182 106 L176 126 L98 134 Z"/>
+                <path class="car-zone" data-zone="fenders_front" d="M106 130 L186 122 L184 188 L174 188 C168 152 112 152 106 188 Z"/>
+                <path class="car-zone" data-zone="roof" d="M180 106 C216 74 268 58 340 62 C398 65 446 88 480 112 L448 110 C422 88 382 74 338 72 C274 70 228 80 196 108 Z"/>
+                <path class="car-zone" data-zone="interior" d="M198 108 C228 80 274 70 338 72 C382 74 420 88 446 108 Z"/>
+                <path class="car-zone" data-zone="doors" d="M186 112 L386 112 L396 188 L184 188 Z"/>
+                <path class="car-zone" data-zone="rear" d="M388 112 L486 114 L516 128 C524 138 524 166 514 184 L468 188 C462 152 406 152 400 188 L396 188 Z"/>
+              </svg>
+            </div>
+
+            <!-- Hover / Active Zone Tooltip -->
+            <div class="zone-tooltip" id="zoneTooltip">
+              <span id="tooltipName">Капот</span>
+              <strong class="tabular" id="tooltipPrice">26 000 ₽</strong>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="stage-legend">
+              <div class="legend-pills">
+                <span class="legend-item"><i class="dot-ppf"></i>Броня PPF</span>
+                <span class="legend-item"><i class="dot-int"></i>Салон</span>
+                <span class="legend-item"><i class="dot-cer"></i>Керамика 9H</span>
+              </div>
+              <button class="btn-ghost" id="resetSelectionBtn" type="button" style="padding: 5px 10px; font-size: 11.5px;">
+                Сбросить выбор
+              </button>
+            </div>
+
+            <!-- Body Class Selector -->
+            <div class="body-selector" id="bodySelector"></div>
+          </div>
+        </section>
+
+        <!-- RIGHT: CONFIGURATION CONTROLS -->
+        <div class="config-stack">
+          <!-- Finish Toggle -->
+          <section class="card section-card">
+            <div class="section-head">
+              <h2 class="section-title">Тип финиша плёнки</h2>
+              <span class="section-hint">Полиуретан 200 мкм</span>
+            </div>
+            <div class="finish-grid" id="finishSelector"></div>
+          </section>
+
+          <!-- Curated Packages -->
+          <section class="card section-card">
+            <div class="section-head">
+              <h2 class="section-title">Готовые комплексы</h2>
+              <span class="section-hint">Выгоднее до −15%</span>
+            </div>
+            <div class="packages-grid" id="packagesGrid"></div>
+          </section>
+
+          <!-- Individual Zones -->
+          <section class="card section-card">
+            <div class="section-head">
+              <h2 class="section-title">Зоны кузова и салон</h2>
+              <span class="section-hint" id="selectedZonesCount">Выбрано: 0</span>
+            </div>
+            <div class="zones-list" id="zonesList"></div>
+          </section>
+
+          <!-- Extra Services -->
+          <section class="card section-card">
+            <div class="section-head">
+              <h2 class="section-title">Дополнительные услуги</h2>
+              <span class="section-hint">Полировка, керамика, опции</span>
+            </div>
+            <div class="zones-list" id="extrasList"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIRAL GROWTH FOOTER (ВОРОНКА №2) -->
+      <footer class="viral-footer" id="viralFooter">
+        <div class="viral-text">
+          Интерактивный конфигуратор на платформе <strong id="viralPlatformName">DetailCalc</strong> · Хотите такой же калькулятор с 3D-машиной и мини-игрой для своей студии?
+        </div>
+        <button class="btn-ghost" id="openViralModalBtn" type="button">
+          Хочу такой же →
+        </button>
+        <div style="width:100%; font-size:11px; color:var(--text-muted); text-align:center; margin-top:10px; line-height:1.5;">
+          <span>Предварительный расчёт стоимости не является публичной офертой (ст. 437 ГК РФ).</span> · 
+          <a href="#" data-open-modal="privacyModal" style="color:inherit; text-decoration:underline;">Политика конфиденциальности</a> · 
+          <a href="#" data-open-modal="offerModal" style="color:inherit; text-decoration:underline;">Оферта для студий</a>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ===================================================================
+         STUDIO OWNER ADMIN PANEL (КАБИНЕТ ВЛАДЕЛЬЦА + АНАЛИТИКА ВОРОНОК)
+         =================================================================== -->
+    <section id="adminPanel" class="admin-panel" aria-label="Кабинет владельца студии">
+      <div class="kpi-grid" id="adminKpis"></div>
+
+      <div class="card section-card">
+        <div class="section-head" style="margin-bottom: 14px;">
+          <div class="admin-tabs">
+            <button class="seg-btn active" data-admin-tab="orders" type="button">Входящие заявки</button>
+            <button class="seg-btn" data-admin-tab="branding" type="button">Бренд и цены (клон за 60 сек)</button>
+            <button class="seg-btn" data-admin-tab="analytics" type="button">Сквозная аналитика воронок</button>
+          </div>
+          <button class="btn-ghost" id="exportConfigBtn" type="button">Экспорт config.js</button>
+        </div>
+
+        <!-- TAB 1: ORDERS CRM -->
+        <div id="adminTabOrders" class="zones-list"></div>
+
+        <!-- TAB 2: BRANDING & LIVE PRICE EDITOR -->
+        <div id="adminTabBranding" style="display:none;">
+          <div class="admin-grid-2">
+            <div>
+              <h3 class="section-title" style="margin-bottom:12px;">Брендинг и бонус студии</h3>
+              <div class="field">
+                <label>Название студии</label>
+                <input class="input" id="cfgBrandName" type="text" />
+              </div>
+              <div class="field">
+                <label>Город и локация</label>
+                <input class="input" id="cfgBrandCity" type="text" />
+              </div>
+              <div class="field">
+                <label>Телефон / Telegram студии</label>
+                <input class="input" id="cfgBrandTelegram" type="text" />
+              </div>
+              <div class="field">
+                <label>Приз в мини-игре после заявки</label>
+                <input class="input" id="cfgGamePrize" type="text" />
+              </div>
+              <div class="field">
+                <label>Фирменный акцентный цвет</label>
+                <div class="accent-swatches" id="accentSwatches">
+                  <button class="accent-dot" data-set-accent="gold" style="background:#f59e0b" title="Porsche Gold"></button>
+                  <button class="accent-dot" data-set-accent="cyan" style="background:#06b6d4" title="Ice PPF Cyan"></button>
+                  <button class="accent-dot" data-set-accent="blue" style="background:#3b82f6" title="BMW M Blue"></button>
+                  <button class="accent-dot" data-set-accent="red" style="background:#ef4444" title="Carbon Red"></button>
+                  <button class="accent-dot" data-set-accent="emerald" style="background:#10b981" title="British Emerald"></button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="section-title" style="margin-bottom:12px;">Базовые тарифы (Седан, ₽)</h3>
+              <p class="section-hint" style="margin:0 0 10px;">Меняйте любую цену — конфигуратор пересчитывается мгновенно.</p>
+              <div id="priceEditors"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DIRECTOR FUNNEL ANALYTICS -->
+        <div id="adminTabAnalytics" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 class="section-title">Отслеживание источников трафика (UTM Deep Links)</h3>
+              <div class="section-hint">Текущая UTM-метка сессии: <strong id="currentUtmLabel">direct</strong></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="chip" data-sim-utm="vc_article_case1" type="button">Тест: VC.ru</button>
+              <button class="chip" data-sim-utm="viral_footer_apex" type="button">Тест: Вирусная плашка</button>
+              <button class="chip" data-sim-utm="outreach_kazan" type="button">Тест: Персональное демо</button>
+              <button class="chip" data-sim-utm="seo_organic" type="button">Тест: SEO Поиск</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Воронка (UTM)</th>
+                  <th>Визиты</th>
+                  <th>Расчёты</th>
+                  <th>Заявки</th>
+                  <th>Мини-игра</th>
+                  <th>Клики «Хочу такой»</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FLOATING STICKY SUMMARY DOCK -->
+  <div class="summary-dock" id="summaryDock">
+    <div class="dock-metrics">
+      <div class="dock-label">
+        <span id="dockTimeLabel">Выберите услуги на авто</span>
+        <span class="dock-savings" id="dockSavings"></span>
+      </div>
+      <div class="dock-price-row">
+        <span class="dock-price tabular" id="dockPrice">0 ₽</span>
+        <span class="dock-old-price tabular" id="dockOldPrice"></span>
+      </div>
+    </div>
+    <button class="cta-btn" id="openBookingBtn" type="button" disabled>
+      <span>Зафиксировать смету</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 1: BOOKING & PHOTO UPLOAD
+       =================================================================== -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="bookingModalTitle">Фиксация сметы и запись</h3>
+        <button class="icon-btn" data-close-modal="bookingModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="quote-box" id="bookingQuoteSummary"></div>
+
+      <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45; margin:10px 0 14px; padding:9px 12px; background:var(--surface-muted); border-radius:10px; border-left:3px solid var(--accent);">
+        ℹ️ <strong>Обратите внимание:</strong> расчёт носит предварительный информационный характер и не является публичной офертой (ст. 437 ГК РФ). Окончательная смета и перечень работ фиксируются мастером студии после очного осмотра автомобиля.
+      </div>
+
+      <form id="bookingForm">
+        <div class="field">
+          <label for="inputCar">Марка и модель автомобиля *</label>
+          <input class="input" id="inputCar" type="text" placeholder="Например: BMW X5 G05 2023" required />
+          <div class="car-chips">
+            <button type="button" class="chip" data-car-chip="BMW X5 G05">BMW X5</button>
+            <button type="button" class="chip" data-car-chip="Porsche Cayenne">Porsche Cayenne</button>
+            <button type="button" class="chip" data-car-chip="Li Auto L9">Li L9</button>
+            <button type="button" class="chip" data-car-chip="Zeekr 001">Zeekr 001</button>
+            <button type="button" class="chip" data-car-chip="Mercedes-Benz GLE">Mercedes GLE</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label for="inputName">Ваше имя *</label>
+            <input class="input" id="inputName" type="text" placeholder="Александр" required />
+          </div>
+          <div class="field">
+            <label for="inputPhone">Телефон или Telegram *</label>
+            <input class="input" id="inputPhone" type="text" placeholder="+7 999 000-00-00" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Фото кузова / сколов (необязательно, до 4 фото)</label>
+          <div class="upload-box" id="uploadTrigger">
+            <div style="font-size:13px; font-weight:600;">📷 Прикрепить фото автомобиля</div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">Поможет мастеру подтвердить точную цену без осмотра</div>
+            <input id="photoInput" type="file" accept="image/*" multiple hidden />
+          </div>
+          <div class="thumbs-grid" id="thumbsGrid"></div>
+        </div>
+
+        <div class="field">
+          <label for="inputComment">Пожелания по дате или работам</label>
+          <textarea class="textarea" id="inputComment" rows="2" placeholder="Удобно пригнать авто в субботу утром..."></textarea>
+        </div>
+
+        <div class="field" style="margin-top:14px; margin-bottom:14px;">
+          <label style="display:flex; align-items:flex-start; gap:9px; font-size:11.5px; color:var(--text-muted); cursor:pointer; line-height:1.45;">
+            <input type="checkbox" id="inputConsent" required checked style="margin-top:2px; accent-color:var(--accent); width:15px; height:15px; flex-shrink:0;" />
+            <span>Я даю согласие на <a href="#" data-open-modal="privacyModal" style="color:var(--accent); text-decoration:underline;">обработку персональных данных</a> и принимаю условия Политики конфиденциальности.</span>
+          </label>
+        </div>
+
+        <button class="cta-btn" type="submit" style="width:100%; justify-content:center;">
+          Отправить заявку и открыть бонус ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: SCRATCH-OFF POLISH MINI-GAME
+       =================================================================== -->
+  <div class="modal-backdrop" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:12px; color:#10b981; font-weight:700;">✓ Заявка передана в кабинет студии</div>
+          <h3 class="modal-title" id="gameModalTitle" style="margin-top:2px;">Отполируйте капот до блеска</h3>
+        </div>
+        <button class="icon-btn" data-close-modal="gameModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <p style="margin:0; font-size:13px; color:var(--text-muted);" id="gameSubtitle">
+        Проведите пальцем или мышкой по матовому налёту, чтобы забрать гарантированный подарок к заказу.
+      </p>
+
+      <div class="polish-arena" id="polishArena">
+        <div class="polish-underlay">
+          <div class="prize-tag">Гарантированный бонус открыт</div>
+          <div class="prize-main" id="gamePrizeDisplay">Антидождь на лобовое стекло в подарок</div>
+          <div style="font-size:12px; opacity:0.75; margin-top:4px;">Ценность бонуса: <span id="gamePrizeVal">4 500 ₽</span></div>
+          <div class="prize-code" id="gamePromoCode">APEX-742</div>
+        </div>
+        <canvas id="polishCanvas"></canvas>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+        <span id="polishStatusText">Уровень глянца (отполируйте до 70%)</span>
+        <strong class="tabular" id="polishPercent">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="polishProgress"></div>
+      </div>
+
+      <button class="cta-btn" id="gameDoneBtn" type="button" style="width:100%; justify-content:center; margin-top:16px; display:none;">
+        Закрепить подарок и посмотреть статус заявки →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2.5: ORDER CONFIRMED ("ЗАЯВКА ПРИНЯТА")
+       =================================================================== -->
+  <div class="modal-backdrop" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+    <div class="modal-card">
+      <div class="success-hero">
+        <div class="success-ring" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="success-order-id" id="successOrderId">ЗАЯВКА #ORD-2410</div>
+        <h3 class="modal-title" id="successModalTitle">Заявка принята в работу!</h3>
+        <p class="success-subtitle" id="successSubtitle">
+          Мастер студии уже получил вашу смету. Свяжемся с вами в ближайшие 15 минут, чтобы согласовать удобное время визита.
+        </p>
+      </div>
+
+      <div class="bonus-ticket" id="successBonusTicket">
+        <div>
+          <div class="bonus-ticket-label">🎁 Подарок закреплён за вами</div>
+          <div class="bonus-ticket-title" id="successBonusText">Антидождь на лобовое стекло в подарок</div>
+        </div>
+        <button class="btn-ghost" id="copyPromoBtn" type="button" style="padding:7px 11px; font-size:12px; white-space:nowrap;">
+          <span id="successPromoCode">APEX-742</span>
+        </button>
+      </div>
+
+      <div class="quote-box" id="successQuoteBox"></div>
+
+      <div class="next-steps-box">
+        <div class="step-item"><span class="step-dot">1</span><span>Мастер проверит смету и прикреплённые фото</span></div>
+        <div class="step-item"><span class="step-dot">2</span><span>Напишем или позвоним по указанному контакту в течение 15 минут</span></div>
+        <div class="step-item"><span class="step-dot">3</span><span>Подтвердим дату заезда в бокс и зафиксируем цену + подарок</span></div>
+      </div>
+
+      <div class="success-actions">
+        <a class="cta-btn" id="successTelegramBtn" href="https://t.me/apex_detailing_msk" target="_blank" rel="noopener" style="justify-content:center; text-decoration:none;">
+          Написать в студию →
+        </a>
+        <button class="btn-ghost" id="successCloseBtn" type="button" style="justify-content:center;">
+          Вернуться в конфигуратор
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 3: VIRAL B2B PITCH (ВОРОНКА №2)
+       =================================================================== -->
+  <div class="modal-backdrop" id="viralModal" role="dialog" aria-modal="true" aria-labelledby="viralModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="viralModalTitle">Такой же 3D-калькулятор для вашей студии</h3>
+        <button class="icon-btn" data-close-modal="viralModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <p style="margin:0 0 14px; font-size:13.5px; color:var(--text-muted);">
+        Перестаньте терять клиентов в долгих переписках «сколько стоит оклеить капот?». Ставьте одну ссылку в профиль — клиент сам собирает смету за 30 секунд.
+      </p>
+
+      <div class="quote-box">
+        <div class="quote-line"><span>Настройка под ваш бренд и прайс</span><strong>За 24 часа</strong></div>
+        <div class="quote-line"><span>Кабинет заявок + редактор тарифов</span><strong>Включено</strong></div>
+        <div class="quote-line"><span>Мини-игра для роста конверсии</span><strong>Включено</strong></div>
+        <div class="quote-line quote-total"><span>Готовая версия «под ключ»</span><strong id="viralOfferPrice" style="color:var(--accent);">9 900 ₽</strong></div>
+      </div>
+
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+        Окупается с <strong>1 закрытого заказа</strong>. Метка источника: <code id="viralDeepLinkCode">viral_footer_apex</code>
+      </div>
+
+      <a class="cta-btn" id="viralBotLink" href="https://t.me/detailcalc_sales_bot" target="_blank" rel="noopener" style="width:100%; justify-content:center; text-decoration:none;">
+        Забрать демо под свою студию в Telegram →
+      </a>
+
+      <div style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-top:12px; line-height:1.45;">
+        Услуги оказываются плательщиком налога на профессиональный доход (самозанятым).<br />
+        <a href="#" data-open-modal="offerModal" style="color:var(--accent); text-decoration:underline; font-weight:600;">Условия публичной оферты и регламент</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 4: PRIVACY POLICY (152-ФЗ)
+       =================================================================== -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-card" style="max-width: 620px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="privacyModalTitle">Политика конфиденциальности</h3>
+        <button class="icon-btn" data-close-modal="privacyModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div style="font-size:12.5px; color:var(--text-muted); line-height:1.6; display:flex; flex-direction:column; gap:12px;">
+        <p style="margin:0;">
+          Настоящая Политика обработки персональных данных составлена в соответствии с требованиями Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных» и определяет порядок обработки и меры по обеспечению безопасности данных.
+        </p>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">1. Цели обработки персональных данных</strong>
+          <p style="margin:4px 0 0;">
+            Данные собираются исключительно в целях предварительного расчёта стоимости детейлинг-услуг, подготовки сметы, согласования даты заезда автомобиля в бокс и обратной связи с клиентом студии.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">2. Состав собираемых данных</strong>
+          <ul style="margin:4px 0 0; padding-left:18px;">
+            <li>Имя заказчика;</li>
+            <li>Контактный номер телефона и/или никнейм в Telegram;</li>
+            <li>Марка, модель автомобиля и выбранные зоны детейлинга/оклейки;</li>
+            <li>Фотографии автомобиля и повреждений (прикрепляются пользователем добровольно).</li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">3. Порядок обработки и безопасность</strong>
+          <p style="margin:4px 0 0;">
+            Обработка персональных данных осуществляется с использованием средств автоматизации. Данные передаются мастеру студии для расчета заказа. Данные не передаются третьим лицам, не продаются и не используются для массовых спам-рассылок.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">4. Права пользователя</strong>
+          <p style="margin:4px 0 0;">
+            Пользователь имеет право в любой момент запросить уточнение своих данных, блокирование или уничтожение персональных данных, направив соответствующее требование администратору студии.
+          </p>
+        </div>
+      </div>
+
+      <button class="btn-ghost" data-close-modal="privacyModal" type="button" style="width:100%; justify-content:center; margin-top:18px;">
+        Понятно, закрыть
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 5: PUBLIC OFFER (ДОГОВОР-ОФЕРТА ДЛЯ СТУДИЙ)
+       =================================================================== -->
+  <div class="modal-backdrop" id="offerModal" role="dialog" aria-modal="true" aria-labelledby="offerModalTitle">
+    <div class="modal-card" style="max-width: 660px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="offerModalTitle">Публичная оферта на настройку ПО</h3>
+        <button class="icon-btn" data-close-modal="offerModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div style="font-size:12.5px; color:var(--text-muted); line-height:1.6; display:flex; flex-direction:column; gap:12px;">
+        <p style="margin:0;">
+          Настоящий документ является официальным предложением (публичной офертой в соответствии со ст. 437, 438 Гражданского кодекса РФ) физического лица, применяющего специальный налоговый режим «Налог на профессиональный доход» (Исполнитель), заключить договор на оказание услуг по настройке и предоставлению права использования программного решения DetailCalc.
+        </p>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">1. Предмет договора</strong>
+          <p style="margin:4px 0 0;">
+            Исполнитель обязуется оказать услуги по технической настройке веб-конфигуратора под бренд и прайс-лист Заказчика, подключению уведомлений и развертыванию на облачной инфраструктуре, а также предоставить Заказчику неисключительное право (простую лицензию) на использование интерфейса конфигуратора.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">2. Стоимость услуг и порядок расчётов</strong>
+          <p style="margin:4px 0 0;">
+            Базовая стоимость услуг составляет 9 900 (девять тысяч девятьсот) рублей (НДС не облагается в связи с применением специального налогового режима НПД по 422-ФЗ). Оплата производится в размере 100% предоплаты. После зачисления денежных средств Исполнитель формирует и передает Заказчику официальный фискальный чек ФНС России из приложения «Мой налог».
+          </p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">3. Порядок сдачи-приёмки работ</strong>
+          <p style="margin:4px 0 0;">
+            Исполнитель выполняет настройку в течение 24–48 рабочих часов с момента получения параметров от Заказчика. Результат передается в виде персональной рабочей веб-ссылки и доступа. Заказчик вправе заявить мотивированные замечания в течение 3 (трёх) рабочих дней. При отсутствии замечаний услуги считаются оказанными в полном объеме, надлежащего качества и принятыми без составления двустороннего акта.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">4. Интеллектуальная собственность</strong>
+          <p style="margin:4px 0 0;">
+            Все исключительные права на исходный код, программную логику и архитектуру системы DetailCalc сохраняются за Исполнителем в полном объеме. Заказчик приобретает право использовать настроенную версию конфигуратора для собственных коммерческих нужд без права перепродажи или тиражирования программного ядра третьим лицам.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text-main); font-size:13px;">5. Ограничение ответственности</strong>
+          <p style="margin:4px 0 0;">
+            Программное решение предоставляется на условиях «как есть» (as is). Исполнитель не гарантирует конкретный уровень конверсии, объем входящего трафика или размер финансовой выручки Заказчика, поскольку эти факторы определяются маркетинговой политикой и качеством работы отдела продаж самого Заказчика.
+          </p>
+        </div>
+      </div>
+
+      <button class="btn-ghost" data-close-modal="offerModal" type="button" style="width:100%; justify-content:center; margin-top:18px;">
+        Понятно, закрыть
+      </button>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
