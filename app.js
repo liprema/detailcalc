@@ -11,29 +11,42 @@
     analytics: 'detailcalc_analytics_v1'
   };
 
-  // Глубокая копия стартового конфига (с восстановлением правок из админки + URL-персонализация)
+  // Глубокая копия стартового конфига (с поддержкой пресетов ?preset=aac, правок из админки и URL-персонализации)
   function loadConfig() {
     const base = JSON.parse(JSON.stringify(window.DETAILCALC_CONFIG));
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.config);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        const freshBackend = JSON.parse(JSON.stringify(base.backend || {}));
-        Object.assign(base, parsed);
-        // Всегда берём актуальные backend API endpoints из свежего config.js,
-        // чтобы старый localStorage не возвращал заблокированный URL
-        base.backend = Object.assign(
-          {},
-          freshBackend,
-          parsed.backend && parsed.backend.studioChatId ? { studioChatId: parsed.backend.studioChatId } : {}
-        );
-      }
-    } catch (_) {}
+    const p = new URLSearchParams(window.location.search);
+    const presetKey = (p.get('preset') || '').trim().toLowerCase();
+    const preset = presetKey && window.DETAILCALC_PRESETS && window.DETAILCALC_PRESETS[presetKey];
+
+    if (preset) {
+      const freshBackend = JSON.parse(JSON.stringify(base.backend || {}));
+      const freshViral = JSON.parse(JSON.stringify(base.viral || {}));
+      Object.assign(base, JSON.parse(JSON.stringify(preset)));
+      base.brand = Object.assign({}, window.DETAILCALC_CONFIG.brand, preset.brand || {});
+      base.backend = freshBackend;
+      base.viral = freshViral;
+      document.title = `${base.brand.name} — Интерактивный 3D-конфигуратор детейлинга`;
+    } else {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.config);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const freshBackend = JSON.parse(JSON.stringify(base.backend || {}));
+          Object.assign(base, parsed);
+          // Всегда берём актуальные backend API endpoints из свежего config.js,
+          // чтобы старый localStorage не возвращал заблокированный URL
+          base.backend = Object.assign(
+            {},
+            freshBackend,
+            parsed.backend && parsed.backend.studioChatId ? { studioChatId: parsed.backend.studioChatId } : {}
+          );
+        }
+      } catch (_) {}
+    }
 
     // Мгновенная персонализация демо по URL (?studio=...&city=...&accent=...&tg=...&theme=...)
     // Позволяет генерировать 100+ именных демо-ссылок для студий без единого редеплоя!
     try {
-      const p = new URLSearchParams(window.location.search);
       const studio = p.get('studio');
       const city = p.get('city');
       const accent = p.get('accent');

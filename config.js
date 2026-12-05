@@ -123,3 +123,89 @@ window.DETAILCALC_CONFIG = {
     studioChatId: "" // Опционально: Telegram ID владельца конкретной студии для мгновенных заявок
   }
 };
+
+// Готовые персональные пресеты студий (?preset=aac и др.) — работают мгновенно в РФ без VPN
+window.DETAILCALC_PRESETS = {
+  aac: {
+    studioSlug: "aac_ural",
+    brand: {
+      name: "АВТОАУДИОЦЕНТР",
+      tagline: "Детейлинг и тюнинг-центр · Работаем с 1996 года",
+      city: "Екатеринбург · Белинского 112Б / Базовый 22",
+      rating: "4.9",
+      reviewsCount: 310,
+      carsCompleted: "10 000+",
+      phone: "+7 (343) 241-01-07",
+      telegram: "@avtoaudiocentr",
+      accentPreset: "gold",
+      defaultTheme: "dark"
+    },
+    finishes: [
+      { id: "gloss", label: "Глянцевый PPF (Hexis)", badge: "Прозрачная броня", mult: 1.0 },
+      { id: "satin", label: "Матовый полиуретан", badge: "Эффект Сатин / Мат", mult: 1.25 }
+    ],
+    zones: [
+      { id: "bumper_front", name: "Передний бампер + фары", short: "Бампер + фары", price: 20625, hours: 5, category: "ppf", desc: "Бронирование бампера (от 17 475 ₽) и оптики (от 3 150 ₽)" },
+      { id: "hood", name: "Бронирование капота", short: "Капот", price: 19520, hours: 4, category: "ppf", desc: "Цельная оклейка полиуретановой плёнкой с подворотом краёв" },
+      { id: "fenders_front", name: "Передние крылья (2 шт.) + зеркала", short: "Крылья + зеркала", price: 20415, hours: 5, category: "ppf", desc: "Бронирование крыльев (от 16 215 ₽) и накладок на зеркала (от 4 200 ₽)" },
+      { id: "roof", name: "Полоса на крышу + лобовое стекло", short: "Крыша + лобовое", price: 22200, hours: 4, category: "ppf", desc: "Защитная полоса на крышу (4 200 ₽) и бронирование лобового стекла (18 000 ₽)" },
+      { id: "doors", name: "Двери, пороги и под ручками", short: "Двери + пороги", price: 31800, hours: 8, category: "ppf", desc: "Бронирование порогов (от 9 130 ₽), зон под ручками (от 2 582 ₽) и дверей" },
+      { id: "rear", name: "Задний бампер, крылья и зона погрузки", short: "Задняя часть", price: 24500, hours: 7, category: "ppf", desc: "Защита задних крыльев, бампера и полосы погрузки (от 3 150 ₽)" },
+      { id: "interior", name: "Химчистка и защита салона", short: "Салон", price: 16000, hours: 8, category: "interior", desc: "Детейлинг-химчистка и защита кожи/текстиля" }
+    ],
+    extras: [
+      { id: "ceramic", name: "Керамика ECONOM (2 слоя + защита)", desc: "Профессиональный керамический состав для ЛКП", price: 27900, hours: 10, icon: "sparkle", visualEffect: "ceramic" },
+      { id: "antichrome", name: "Керамика NORMAL (4 слоя + защита)", desc: "Усиленная 4-слойная защита кузова и глубокий блеск", price: 46900, hours: 14, icon: "shield", visualEffect: "ceramic" },
+      { id: "sound", name: "Полная шумоизоляция автомобиля", desc: "Двери, пол, крыша, багажник и арки PRIM PROFI", price: 35700, hours: 12, icon: "wave" },
+      { id: "tint", name: "Атермальная тонировка AIR", desc: "Защита салона от жары и УФ-лучей", price: 15000, hours: 3, icon: "sun" },
+      { id: "leather", name: "Обработка салона (кожа + текстиль)", desc: "Защитный состав для кожи и текстиля салона", price: 10000, hours: 3, icon: "layers" },
+      { id: "hydro", name: "Обработка стёкол (антидождь)", desc: "Гидрофобное покрытие всех стёкол авто", price: 4700, hours: 1, icon: "drop" }
+    ],
+    packages: [
+      {
+        id: "risk",
+        name: "Зона риска (передняя часть)",
+        badge: "Хит ААЦ · −8%",
+        desc: "Бампер, фары, капот, крылья и зеркала",
+        zones: ["bumper_front", "hood", "fenders_front"],
+        extras: [],
+        discount: 0.08
+      },
+      {
+        id: "full_ppf",
+        name: "Полная оклейка кузова",
+        badge: "От 84 000 ₽ · −15%",
+        desc: "Весь кузов в защитную полиуретановую плёнку",
+        zones: ["bumper_front", "hood", "fenders_front", "roof", "doors", "rear"],
+        extras: [],
+        discount: 0.15
+      },
+      {
+        id: "shine",
+        name: "Керамика + Стёкла + Салон",
+        badge: "Комплекс · −10%",
+        desc: "Керамика ECONOM, защита стёкол и салона",
+        zones: ["interior"],
+        extras: ["ceramic", "hydro"],
+        discount: 0.10
+      },
+      {
+        id: "vip",
+        name: "Максимум ААЦ",
+        badge: "Под ключ · −12%",
+        desc: "Зона риска + Керамика + Шумоизоляция + Салон",
+        zones: ["bumper_front", "hood", "fenders_front", "interior"],
+        extras: ["ceramic", "sound"],
+        discount: 0.12
+      }
+    ],
+    game: {
+      enabled: true,
+      title: "Отполируйте капот до зеркального блеска",
+      subtitle: "Проведите пальцем по матовому налёту, чтобы открыть персональный бонус АвтоАудиоЦентра",
+      prizeTitle: "Обработка стёкол (антидождь) в подарок",
+      prizeValue: "4 700 ₽",
+      promoPrefix: "AAC"
+    }
+  }
+};
