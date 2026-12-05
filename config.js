@@ -130,14 +130,14 @@ window.DETAILCALC_PRESETS = {
     studioSlug: "aac_ural",
     brand: {
       name: "АВТОАУДИОЦЕНТР",
-      tagline: "Детейлинг и тюнинг-центр · Работаем с 1996 года",
+      tagline: "Компетентно. Надёжно. Для Вас! · С 1996 года",
       city: "Екатеринбург · Белинского 112Б / Базовый 22",
       rating: "4.9",
       reviewsCount: 310,
       carsCompleted: "10 000+",
       phone: "+7 (343) 241-01-07",
       telegram: "@avtoaudiocentr",
-      accentPreset: "gold",
+      accentPreset: "aac",
       defaultTheme: "dark"
     },
     finishes: [
