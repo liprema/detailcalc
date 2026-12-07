@@ -258,38 +258,46 @@ window.DETAILCALC_PRESETS = {
       {
         id: "gold_pkg",
         name: "GOLD · Ключевые зоны",
-        badge: "От 35 000 ₽ · Подарок",
+        badge: "Хит · Подарок",
         desc: "Капот, крылья частично, оптика, зеркала, стойки, полоса на крышу, под ручками + В ПОДАРОК зона погрузки",
         zones: ["hood", "fenders_front"],
         extras: [],
-        discount: 0.10
+        fixedPrice: 35000,
+        hours: 8,
+        discount: 0
       },
       {
         id: "platinum_pkg",
         name: "PLATINUM · Без бампера",
-        badge: "От 45 000 ₽ · Подарок",
+        badge: "Популярный · Подарок",
         desc: "Капот, крылья, оптика, зеркала, стойки, полоса на крышу, под ручками, погрузка + В ПОДАРОК пороги внутренние",
         zones: ["hood", "fenders_front", "doors"],
         extras: [],
-        discount: 0.08
+        fixedPrice: 45000,
+        hours: 10,
+        discount: 0
       },
       {
         id: "max_pkg",
         name: "MAX · Максимальная защита",
-        badge: "От 75 000 ₽ · 2 подарка",
+        badge: "Топ · 2 подарка",
         desc: "Капот, бампер, крылья, оптика, зеркала, стойки, полоса на крышу, под ручками + В ПОДАРОК зона погрузки и пороги",
         zones: ["bumper_front", "hood", "fenders_front", "roof"],
         extras: [],
-        discount: 0.08
+        fixedPrice: 75000,
+        hours: 14,
+        discount: 0
       },
       {
         id: "full_ppf",
         name: "Полная оклейка кузова",
-        badge: "От 180 т₽ · Лобовое в подарок!",
+        badge: "Лобовое в подарок!",
         desc: "Полная защита всего кузова полиуретановой плёнкой + бронирование лобового стекла в подарок",
         zones: ["bumper_front", "hood", "fenders_front", "roof", "doors", "rear"],
         extras: [],
-        discount: 0.10
+        fixedPrice: 180000,
+        hours: 36,
+        discount: 0
       }
     ],
     game: {

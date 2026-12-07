@@ -323,19 +323,45 @@
     return Math.round((extra.price * mult) / 100) * 100;
   }
 
-  // Проверка, совпадает ли выбор с пакетом (для автоматической скидки)
+  // Проверка, совпадает ли выбор с пакетом (сначала явно выбранный пакет, затем самое точное совпадение)
   function detectMatchingPackage() {
-    for (const pkg of config.packages) {
-      const hasAllZones = pkg.zones.every((z) => state.selectedZones.has(z));
-      const hasAllExtras = pkg.extras.every((e) => state.selectedExtras.has(e));
-      if (hasAllZones && hasAllExtras && (pkg.zones.length + pkg.extras.length > 0)) {
-        // Выбираем пакет с максимальной скидкой, если подходит несколько
-        return config.packages
-          .filter((p) => p.zones.every((z) => state.selectedZones.has(z)) && p.extras.every((e) => state.selectedExtras.has(e)))
-          .sort((a, b) => b.discount - a.discount)[0];
-      }
+    if (state.activePackageId) {
+      const explicit = config.packages.find((p) => p.id === state.activePackageId);
+      if (explicit) return explicit;
     }
-    return null;
+    const matches = config.packages.filter((p) => {
+      if (p.zones.length + p.extras.length === 0) return false;
+      const hasAllZones = p.zones.every((z) => state.selectedZones.has(z));
+      const hasAllExtras = p.extras.every((e) => state.selectedExtras.has(e));
+      return hasAllZones && hasAllExtras;
+    });
+    if (!matches.length) return null;
+    // Приоритет: точное совпадение набора, затем наибольшее число зон+услуг, затем скидка
+    matches.sort((a, b) => {
+      const exactA = a.zones.length === state.selectedZones.size && a.extras.length === state.selectedExtras.size ? 1 : 0;
+      const exactB = b.zones.length === state.selectedZones.size && b.extras.length === state.selectedExtras.size ? 1 : 0;
+      if (exactB !== exactA) return exactB - exactA;
+      const sizeDiff = (b.zones.length + b.extras.length) - (a.zones.length + a.extras.length);
+      if (sizeDiff !== 0) return sizeDiff;
+      return (b.discount || 0) - (a.discount || 0);
+    });
+    return matches[0];
+  }
+
+  function calcPackagePrice(pkg) {
+    if (pkg.fixedPrice) {
+      return Math.round((pkg.fixedPrice * getBodyMult() * getFinishMult()) / 100) * 100;
+    }
+    let sum = 0;
+    pkg.zones.forEach((zid) => {
+      const z = config.zones.find((x) => x.id === zid);
+      if (z) sum += calcZonePrice(z);
+    });
+    pkg.extras.forEach((eid) => {
+      const e = config.extras.find((x) => x.id === eid);
+      if (e) sum += calcExtraPrice(e);
+    });
+    return Math.round((sum * (1 - (pkg.discount || 0))) / 100) * 100;
   }
 
   function calculateTotals() {
@@ -362,6 +388,20 @@
     });
 
     const matchedPkg = detectMatchingPackage();
+    if (matchedPkg && matchedPkg.fixedPrice && state.activePackageId === matchedPkg.id) {
+      const pkgTotal = calcPackagePrice(matchedPkg);
+      const pkgHours = Math.max(totalHours, matchedPkg.hours || 10);
+      return {
+        rawTotal: Math.max(rawTotal, pkgTotal),
+        discountAmount: Math.max(0, rawTotal - pkgTotal),
+        discountRate: matchedPkg.discount || 0,
+        finalTotal: pkgTotal,
+        totalHours: pkgHours,
+        items: [{ name: `Комплекс «${matchedPkg.name}» (${matchedPkg.desc})`, price: pkgTotal }],
+        matchedPkg
+      };
+    }
+
     const discountRate = matchedPkg ? matchedPkg.discount : 0;
     const discountAmount = Math.round((rawTotal * discountRate) / 100) * 100;
     const finalTotal = rawTotal - discountAmount;
@@ -523,17 +563,8 @@
 
     container.innerHTML = config.packages
       .map((pkg) => {
-        let sum = 0;
-        pkg.zones.forEach((zid) => {
-          const z = config.zones.find((x) => x.id === zid);
-          if (z) sum += calcZonePrice(z);
-        });
-        pkg.extras.forEach((eid) => {
-          const e = config.extras.find((x) => x.id === eid);
-          if (e) sum += calcExtraPrice(e);
-        });
-        const finalSum = Math.round((sum * (1 - pkg.discount)) / 100) * 100;
-        const isActive = matched && matched.id === pkg.id;
+        const finalSum = calcPackagePrice(pkg);
+        const isActive = (state.activePackageId && state.activePackageId === pkg.id) || (!state.activePackageId && matched && matched.id === pkg.id);
 
         return `
         <button type="button" class="pkg-card ${isActive ? 'active' : ''}" data-pkg="${pkg.id}">
@@ -544,7 +575,7 @@
             </div>
             <div class="pkg-desc">${pkg.desc}</div>
           </div>
-          <div class="pkg-price tabular">${fmt(finalSum)}</div>
+          <div class="pkg-price tabular">${pkg.fixedPrice ? 'от ' : ''}${fmt(finalSum)}</div>
         </button>`;
       })
       .join('');
@@ -553,11 +584,20 @@
       card.addEventListener('click', () => {
         const pkg = config.packages.find((p) => p.id === card.dataset.pkg);
         if (!pkg) return;
+        if (state.activePackageId === pkg.id) {
+          state.activePackageId = null;
+          state.selectedZones = new Set();
+          state.selectedExtras = new Set();
+          renderAllClient();
+          showToast(`Комплекс «${pkg.name}» снят`);
+          return;
+        }
+        state.activePackageId = pkg.id;
         state.selectedZones = new Set(pkg.zones);
         state.selectedExtras = new Set(pkg.extras);
         trackEvent('calcs');
         renderAllClient();
-        showToast(`Применён комплекс «${pkg.name}»`);
+        showToast(`Выбран комплекс «${pkg.name}»`);
       });
     });
   }
@@ -619,6 +659,7 @@
     container.querySelectorAll('[data-toggle-extra]').forEach((row) => {
       const toggle = () => {
         const id = row.dataset.toggleExtra;
+        state.activePackageId = null;
         if (state.selectedExtras.has(id)) state.selectedExtras.delete(id);
         else state.selectedExtras.add(id);
         trackEvent('calcs');
@@ -678,6 +719,7 @@
   }
 
   function toggleZone(zoneId) {
+    state.activePackageId = null;
     if (state.selectedZones.has(zoneId)) state.selectedZones.delete(zoneId);
     else state.selectedZones.add(zoneId);
     trackEvent('calcs');
