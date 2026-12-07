@@ -23,8 +23,8 @@
       const freshViral = JSON.parse(JSON.stringify(base.viral || {}));
       Object.assign(base, JSON.parse(JSON.stringify(preset)));
       base.brand = Object.assign({}, window.DETAILCALC_CONFIG.brand, preset.brand || {});
-      base.backend = freshBackend;
-      base.viral = freshViral;
+      base.backend = Object.assign({}, freshBackend, preset.backend || {});
+      base.viral = Object.assign({}, freshViral, preset.viral || {});
       document.title = `${base.brand.name} — Интерактивный 3D-конфигуратор детейлинга`;
     } else {
       try {
@@ -60,7 +60,7 @@
         document.title = `${base.brand.name} — Интерактивный 3D-конфигуратор детейлинга`;
       }
       if (city) base.brand.city = city.trim().slice(0, 48);
-      if (accent && ['gold', 'cyan', 'blue', 'red', 'emerald', 'aac'].includes(accent)) base.brand.accentPreset = accent;
+      if (accent && ['gold', 'cyan', 'blue', 'red', 'emerald', 'aac', 'artton'].includes(accent)) base.brand.accentPreset = accent;
       if (tg) base.brand.telegram = tg.startsWith('@') ? tg : '@' + tg;
       if (theme && ['dark', 'light'].includes(theme)) base.brand.defaultTheme = theme;
     } catch (_) {}

@@ -207,5 +207,101 @@ window.DETAILCALC_PRESETS = {
       prizeValue: "4 700 ₽",
       promoPrefix: "AAC"
     }
+  },
+
+  artton: {
+    studioSlug: "artton_ufa",
+    brand: {
+      name: "АРТТОН ДЕТЕЙЛИНГ",
+      tagline: "Тонировка · Бронирование · Автостёкла · Bi-LED свет",
+      city: "Уфа · ул. Юрия Гагарина, 49/1 (Сипайлово)",
+      rating: "4.9",
+      reviewsCount: 240,
+      carsCompleted: "3 500+",
+      phone: "+7 (917) 755-71-41",
+      telegram: "@artton_main",
+      accentPreset: "artton",
+      defaultTheme: "dark"
+    },
+    bodyTypes: [
+      { id: "sedan", label: "Отечественный / Седан", subtitle: "Lada, Kia Rio, Camry, BMW 3/5", mult: 1.0 },
+      { id: "suv", label: "Иномарка / Паркетник", subtitle: "Tiguan, Geely, Sportage, X3", mult: 1.17 },
+      { id: "xl", label: "Внедорожник / XL", subtitle: "RAV4, Touareg, Land Cruiser, X5", mult: 1.33 }
+    ],
+    finishes: [
+      { id: "gloss", label: "Стандарт (Sun Control / PPF)", badge: "Базовый прайс", mult: 1.0 },
+      { id: "satin", label: "Премиум (LLumar / Усиленный PPF)", badge: "Максимум защиты", mult: 1.25 }
+    ],
+    zones: [
+      { id: "bumper_front", name: "Передний бампер + фары (броня)", short: "Бампер + фары", price: 21000, hours: 5, category: "ppf", desc: "Бронирование бампера (15–25 т₽) и оптики (от 6 000 ₽)" },
+      { id: "hood", name: "Бронирование капота полностью", short: "Капот", price: 16000, hours: 4, category: "ppf", desc: "Полная защита капота (16–22 т₽; возможна полоса от 7 500 ₽)" },
+      { id: "fenders_front", name: "Крылья + зеркала + передние стойки", short: "Крылья + стойки", price: 23000, hours: 5, category: "ppf", desc: "Крылья полностью (16–22 т₽), зеркала (от 3 500 ₽), стойки (3 500 ₽)" },
+      { id: "roof", name: "Броня лобового + полоса на крышу", short: "Лобовое + крыша", price: 21500, hours: 4, category: "ppf", desc: "Бронирование лобового стекла (18–20 т₽) + полоса на крышу (3 500 ₽)" },
+      { id: "doors", name: "Пороги (4 шт.) + под ручками + стойки", short: "Пороги + ручки", price: 9500, hours: 3, category: "ppf", desc: "Внутренние пороги (4 т₽), под ручками (1 500 ₽), рояльный лак 4 шт. (4 т₽)" },
+      { id: "rear", name: "Тонировка задней полусферы + погрузка", short: "Задняя полусфера", price: 7500, hours: 3, category: "ppf", desc: "Тонировка Sun Control от 6 000 ₽ (LLumar от 10 000 ₽) + зона погрузки" },
+      { id: "interior", name: "Тонировка передних стёкол + лобового", short: "Перед + лобовое", price: 7500, hours: 2, category: "interior", desc: "Передние стёкла (от 3 000 ₽) + лобовое атермальная 80% (от 3 500 ₽)" }
+    ],
+    extras: [
+      { id: "ceramic", name: "Полировка кузова (восстановительная)", desc: "Восстановительная от 10 000 ₽ · Предпродажная от 7 000 ₽ (после осмотра)", price: 10000, hours: 8, icon: "sparkle", visualEffect: "ceramic" },
+      { id: "biled", name: "Установка Bi-LED линз (головной свет)", desc: "Bi-LED модули от 25 000 ₽ · Мини-линзы 8 500 ₽ (нужна консультация)", price: 25000, hours: 6, icon: "sun" },
+      { id: "tint", name: "Атермалка Хамелеон 70–90%", desc: "Передние стёкла от 5 000 ₽ · Лобовое от 7 000 ₽ · Полоса от 1 500 ₽", price: 7000, hours: 2, icon: "sun" },
+      { id: "glass_repair", name: "Ремонт сколов и трещин стекла", desc: "Скол / бычий глаз от 1 000 ₽ · Остановка 10 см — 1 000 ₽ · Трещина 50 ₽/см", price: 1000, hours: 1, icon: "drop" },
+      { id: "glass_replace", name: "Замена лобового стекла (под ключ)", desc: "Работа 4 000 ₽, стекло+работа ~10–12 т₽. Укажите в комментарии марку, год и опции (обогрев, датчики, камера, проекция)", price: 11000, hours: 3, icon: "shield" },
+      { id: "glass_polish", name: "Полировка стёкол (лобовое / боковые)", desc: "Удаление затёртостей от дворников: лобовое 7–10 т₽, боковые от 3 500 ₽", price: 7000, hours: 3, icon: "layers" },
+      { id: "optics", name: "Оптика: полировка / реставрация фар", desc: "Полировка фар 1 500–2 000 ₽ · Глубокая реставрация от 6 000 ₽", price: 6000, hours: 3, icon: "sparkle" },
+      { id: "grid", name: "Сетка в решётку радиатора", desc: "Защита радиатора от камней и насекомых (8–10 т₽)", price: 8000, hours: 2, icon: "wave" }
+    ],
+    packages: [
+      {
+        id: "risk",
+        name: "Комплекс «Фронтальная часть»",
+        badge: "Хит · 45–50 т₽",
+        desc: "Бампер, фары, капот, крылья, зеркала и стойки",
+        zones: ["bumper_front", "hood", "fenders_front"],
+        extras: [],
+        discount: 0.22
+      },
+      {
+        id: "full_ppf",
+        name: "Полная оклейка кузова",
+        badge: "Лобовое в подарок!",
+        desc: "Полная защита кузова от 180 т₽ + броня лобового в подарок",
+        zones: ["bumper_front", "hood", "fenders_front", "roof", "doors", "rear"],
+        extras: [],
+        discount: 0.12
+      },
+      {
+        id: "shine",
+        name: "Тонировка + Полировка кузова",
+        badge: "Обновление · −10%",
+        desc: "Задняя полусфера, передние стёкла + восстановительная полировка",
+        zones: ["rear", "interior"],
+        extras: ["ceramic"],
+        discount: 0.10
+      },
+      {
+        id: "vip",
+        name: "Идеальный свет + Защита",
+        badge: "Топ · −8%",
+        desc: "Bi-LED линзы + реставрация/броня фар + защитная сетка",
+        zones: ["bumper_front"],
+        extras: ["biled", "optics", "grid"],
+        discount: 0.08
+      }
+    ],
+    game: {
+      enabled: true,
+      title: "Отполируйте капот до зеркального блеска",
+      subtitle: "Проведите пальцем по матовому налёту, чтобы открыть персональный бонус от АРТТОН (Уфа)",
+      prizeTitle: "Защита зон под ручками (4 шт.) или ремонт 1 скола в подарок",
+      prizeValue: "1 500 ₽",
+      promoPrefix: "ARTTON"
+    },
+    viral: {
+      enabled: false
+    },
+    backend: {
+      studioChatId: "1155373444"
+    }
   }
 };
