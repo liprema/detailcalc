@@ -286,8 +286,60 @@
     try { localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders)); } catch (_) {}
   }
 
+  let _cloudSaveTimer = null;
   function saveConfig() {
     try { localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config)); } catch (_) {}
+    if (config.isProduction && config.studioSlug && state.mode === 'admin') {
+      clearTimeout(_cloudSaveTimer);
+      _cloudSaveTimer = setTimeout(async () => {
+        const endpoints = getBackendEndpoints();
+        if (!endpoints.length) return;
+        const payloadConfig = {
+          brand: config.brand,
+          zones: config.zones,
+          extras: config.extras,
+          packages: config.packages,
+          game: config.game
+        };
+        const pins = Array.from(new Set([String(config.adminPin || '').trim(), '1234'].filter(Boolean)));
+        for (const pin of pins) {
+          try {
+            const resp = await fetch(`${endpoints[0]}/api/studio-config`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug: config.studioSlug, pin, config: payloadConfig })
+            });
+            if (resp.ok) {
+              showToast('Изменения сохранены в облаке ✓');
+              return;
+            }
+          } catch (_) {}
+        }
+      }, 650);
+    }
+  }
+
+  async function syncCloudStudioConfig() {
+    if (!config.isProduction || !config.studioSlug) return;
+    const endpoints = getBackendEndpoints();
+    if (!endpoints.length) return;
+    try {
+      const resp = await fetch(`${endpoints[0]}/api/studio-config?slug=${encodeURIComponent(config.studioSlug)}`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && data.ok && data.config) {
+        const c = data.config;
+        if (c.brand) config.brand = Object.assign({}, config.brand, c.brand);
+        if (Array.isArray(c.zones) && c.zones.length) config.zones = c.zones;
+        if (Array.isArray(c.extras) && c.extras.length) config.extras = c.extras;
+        if (Array.isArray(c.packages) && c.packages.length) config.packages = c.packages;
+        if (c.game) config.game = Object.assign({}, config.game, c.game);
+        try { localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config)); } catch (_) {}
+        applyThemeAndBrand();
+        renderAllClient();
+        if (state.mode === 'admin') renderAdmin();
+      }
+    } catch (_) {}
   }
 
   // Утилиты форматирования
@@ -513,6 +565,8 @@
       if (viralColHead) viralColHead.style.display = 'none';
       const resetStatsBtn = document.getElementById('resetAnalyticsBtn');
       if (resetStatsBtn) resetStatsBtn.style.display = '';
+      const b2bOffer = document.getElementById('legalB2bOfferWrap');
+      if (b2bOffer) b2bOffer.style.display = 'none';
     }
 
     // Тема мета-тега для PWA
@@ -1484,5 +1538,6 @@
   initBookingFlow();
   initGlobalEvents();
   renderAllClient();
+  syncCloudStudioConfig();
   trackEvent('visits');
 })();

@@ -10,7 +10,7 @@
   <meta name="description" content="Рассчитайте точную стоимость оклейки полиуретановой плёнкой, полировки, керамики и химчистки вашего авто за 30 секунд." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -349,12 +349,14 @@
         <button class="btn-ghost" id="openViralModalBtn" type="button">
           Хочу такой же →
         </button>
-        <div style="width:100%; font-size:11px; color:var(--text-muted); text-align:center; margin-top:10px; line-height:1.5;">
-          <span>Предварительный расчёт стоимости не является публичной офертой (ст. 437 ГК РФ).</span> · 
-          <a href="#" data-open-modal="privacyModal" style="color:inherit; text-decoration:underline;">Политика конфиденциальности</a> · 
-          <a href="#" data-open-modal="offerModal" style="color:inherit; text-decoration:underline;">Оферта для студий</a>
-        </div>
       </footer>
+
+      <!-- ЮРИДИЧЕСКАЯ ЗАЩИТА (ст. 437 ГК РФ + 152-ФЗ — видна всегда, в т.ч. на White Label) -->
+      <div id="legalFooter" style="width:100%; font-size:11px; color:var(--text-muted); text-align:center; margin-top:14px; padding:0 8px 8px; line-height:1.5;">
+        <span>Предварительный расчёт стоимости не является публичной офертой (ст. 437 ГК РФ).</span> ·
+        <a href="#" data-open-modal="privacyModal" style="color:inherit; text-decoration:underline;">Политика конфиденциальности (152-ФЗ)</a>
+        <span id="legalB2bOfferWrap"> · <a href="#" data-open-modal="offerModal" style="color:inherit; text-decoration:underline;">Оферта для студий</a></span>
+      </div>
     </main>
 
     <!-- ===================================================================
@@ -774,7 +776,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=9"></script>
-  <script src="./app.js?v=9"></script>
+  <script src="./config.js?v=10"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>
