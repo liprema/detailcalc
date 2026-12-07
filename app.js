@@ -245,7 +245,7 @@
     if (!endpoints.length) return;
     const bodyStr = JSON.stringify(payload);
     const isBooking = path === '/api/booking';
-    const timeoutMs = isBooking ? 10000 : 6000;
+    const timeoutMs = isBooking ? 25000 : 6000;
     const allowKeepalive = !isBooking;
 
     // Последовательный failover: сначала основной RU-endpoint (без VPN),
@@ -283,7 +283,14 @@
   }
 
   function saveOrders() {
-    try { localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders)); } catch (_) {}
+    try {
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
+    } catch (_) {
+      try {
+        const slim = orders.map((o) => Object.assign({}, o, { photos: [] }));
+        localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(slim));
+      } catch (__) {}
+    }
   }
 
   let _cloudSaveTimer = null;
@@ -921,22 +928,53 @@
       });
     });
 
-    // Загрузка фото
-    const photoInput = document.getElementById('photoInput');
-    document.getElementById('uploadTrigger').addEventListener('click', () => photoInput.click());
-    photoInput.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files || []).slice(0, 4 - state.uploadedPhotos.length);
-      files.forEach((file) => {
+    function compressImageFile(file, maxSide = 1280, quality = 0.78) {
+      return new Promise((resolve) => {
         const reader = new FileReader();
+        reader.onerror = () => resolve(null);
         reader.onload = (ev) => {
-          if (state.uploadedPhotos.length < 4) {
-            state.uploadedPhotos.push(ev.target.result);
-            renderPhotoThumbs();
-          }
+          const dataUrl = ev.target.result;
+          const img = new Image();
+          img.onerror = () => resolve(typeof dataUrl === 'string' && dataUrl.length < 700000 ? dataUrl : null);
+          img.onload = () => {
+            try {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxSide || h > maxSide) {
+                const ratio = Math.min(maxSide / w, maxSide / h);
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (_) {
+              resolve(typeof dataUrl === 'string' && dataUrl.length < 700000 ? dataUrl : null);
+            }
+          };
+          img.src = dataUrl;
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    // Загрузка фото (автосжатие для мгновенной отправки сколов в Telegram)
+    const photoInput = document.getElementById('photoInput');
+    document.getElementById('uploadTrigger').addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4 - state.uploadedPhotos.length);
       photoInput.value = '';
+      for (const file of files) {
+        if (state.uploadedPhotos.length >= 4) break;
+        const compressed = await compressImageFile(file);
+        if (compressed && state.uploadedPhotos.length < 4) {
+          state.uploadedPhotos.push(compressed);
+          renderPhotoThumbs();
+        }
+      }
     });
 
     // Отправка заявки
@@ -975,7 +1013,10 @@
       saveOrders();
       trackEvent('bookings');
       sendBackendPayload('/api/booking', {
-        order: Object.assign({}, newOrder, { photosCount: newOrder.photos.length, photos: [] }),
+        order: Object.assign({}, newOrder, {
+          photosCount: newOrder.photos.length,
+          photos: newOrder.photos.slice(0, 4)
+        }),
         studioName: config.brand.name,
         studioSlug: config.studioSlug,
         studioChatId: config.backend && config.backend.studioChatId ? config.backend.studioChatId : ''
