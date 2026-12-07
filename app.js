@@ -193,7 +193,7 @@
     } catch (_) {}
     if (config.isProduction) {
       return {
-        direct: { label: 'Прямой переход / Сайт студии', visits: 1, calcs: 0, bookings: 0, games: 0, viralClicks: 0 }
+        direct: { label: 'Прямой переход / Сайт студии', visits: 0, calcs: 0, bookings: 0, games: 0, viralClicks: 0 }
       };
     }
     return {
@@ -500,11 +500,19 @@
       }
     }
 
-    // В продакшн-режиме скрываем тестовые демо-кнопки UTM в админке
+    // В продакшн-режиме убираем внутренние B2B-элементы из кабинета студии
     if (config.isProduction) {
       document.querySelectorAll('[data-sim-utm]').forEach((el) => {
         el.style.display = 'none';
       });
+      const expBtn = document.getElementById('exportConfigBtn');
+      if (expBtn) expBtn.style.display = 'none';
+      const brandTabBtn = document.getElementById('adminBrandingTabBtn');
+      if (brandTabBtn) brandTabBtn.textContent = 'Бренд и цены студии';
+      const viralColHead = document.getElementById('analyticsViralColHead');
+      if (viralColHead) viralColHead.style.display = 'none';
+      const resetStatsBtn = document.getElementById('resetAnalyticsBtn');
+      if (resetStatsBtn) resetStatsBtn.style.display = '';
     }
 
     // Тема мета-тега для PWA
@@ -1328,7 +1336,7 @@
         <td class="tabular">${row.calcs}</td>
         <td class="tabular"><strong style="color:#10b981;">${row.bookings}</strong></td>
         <td class="tabular">${row.games}</td>
-        <td class="tabular"><strong style="color:var(--accent);">${row.viralClicks}</strong></td>
+        ${config.isProduction ? '' : `<td class="tabular"><strong style="color:var(--accent);">${row.viralClicks}</strong></td>`}
       </tr>`
       )
       .join('');
@@ -1414,6 +1422,19 @@
         showToast(`Активна тестовая воронка: ${state.utmSource}`);
       });
     });
+
+    // Сброс локальной тестовой статистики в продакшн-кабинете
+    const resetStatsBtn = document.getElementById('resetAnalyticsBtn');
+    if (resetStatsBtn) {
+      resetStatsBtn.addEventListener('click', () => {
+        analytics = {
+          direct: { label: 'Прямой переход / Сайт студии', visits: 0, calcs: 0, bookings: 0, games: 0, viralClicks: 0 }
+        };
+        try { localStorage.setItem(STORAGE_KEYS.analytics, JSON.stringify(analytics)); } catch (_) {}
+        renderAdmin();
+        showToast('Статистика сброшена');
+      });
+    }
 
     // Экспорт config.js под нового клиента за 1 клик
     document.getElementById('exportConfigBtn').addEventListener('click', () => {

@@ -10,7 +10,7 @@
   <meta name="description" content="Рассчитайте точную стоимость оклейки полиуретановой плёнкой, полировки, керамики и химчистки вашего авто за 30 секунд." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -367,7 +367,7 @@
         <div class="section-head" style="margin-bottom: 14px;">
           <div class="admin-tabs">
             <button class="seg-btn active" data-admin-tab="orders" type="button">Входящие заявки</button>
-            <button class="seg-btn" data-admin-tab="branding" type="button">Бренд и цены (клон за 60 сек)</button>
+            <button class="seg-btn" id="adminBrandingTabBtn" data-admin-tab="branding" type="button">Бренд и цены (клон за 60 сек)</button>
             <button class="seg-btn" data-admin-tab="analytics" type="button">Сквозная аналитика воронок</button>
           </div>
           <button class="btn-ghost" id="exportConfigBtn" type="button">Экспорт config.js</button>
@@ -429,6 +429,7 @@
               <button class="chip" data-sim-utm="viral_footer_apex" type="button">Тест: Вирусная плашка</button>
               <button class="chip" data-sim-utm="outreach_kazan" type="button">Тест: Персональное демо</button>
               <button class="chip" data-sim-utm="seo_organic" type="button">Тест: SEO Поиск</button>
+              <button class="chip" id="resetAnalyticsBtn" type="button" style="display:none;">Сбросить статистику</button>
             </div>
           </div>
 
@@ -441,7 +442,7 @@
                   <th>Расчёты</th>
                   <th>Заявки</th>
                   <th>Мини-игра</th>
-                  <th>Клики «Хочу такой»</th>
+                  <th id="analyticsViralColHead">Клики «Хочу такой»</th>
                 </tr>
               </thead>
               <tbody id="analyticsTableBody"></tbody>
@@ -773,7 +774,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=8"></script>
-  <script src="./app.js?v=8"></script>
+  <script src="./config.js?v=9"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>
