@@ -70,6 +70,48 @@
 
   let config = loadConfig();
 
+  // Для реальных продакшн-студий изолируем хранилище заявок и аналитики по studioSlug
+  if (config.isProduction && config.studioSlug) {
+    STORAGE_KEYS.config = `detailcalc_config_${config.studioSlug}`;
+    STORAGE_KEYS.orders = `detailcalc_orders_${config.studioSlug}`;
+    STORAGE_KEYS.analytics = `detailcalc_analytics_${config.studioSlug}`;
+  }
+
+  // Проверка доступа к кабинету студии (для продакшн-студий кабинет скрыт от клиентов и защищён PIN-кодом)
+  function isAdminAuthorized() {
+    if (!config.adminPin) return true;
+    try {
+      return sessionStorage.getItem(`detailcalc_admin_ok_${config.studioSlug}`) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function hasAdminUrlFlag() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      return p.get('admin') === '1' || p.get('admin') === 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function requestAdminAccess() {
+    if (isAdminAuthorized()) return true;
+    const entered = window.prompt('Введите PIN-код кабинета студии:');
+    if (entered !== null && entered.trim() === String(config.adminPin)) {
+      try {
+        sessionStorage.setItem(`detailcalc_admin_ok_${config.studioSlug}`, '1');
+      } catch (_) {}
+      const wrap = document.getElementById('modeSwitchWrap');
+      if (wrap) wrap.style.display = '';
+      showToast('Доступ к кабинету студии открыт');
+      return true;
+    }
+    if (entered !== null) showToast('Неверный PIN-код');
+    return false;
+  }
+
   // Состояние конфигуратора
   const state = {
     mode: 'client', // client | admin
@@ -96,12 +138,13 @@
     }
   }
 
-  // Стартовые демо-заявки (чтобы кабинет студии сразу выглядел живым)
+  // Стартовые заявки (для продакшн-студии — абсолютно чистый список без фейков!)
   function loadOrders() {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.orders);
       if (saved) return JSON.parse(saved);
     } catch (_) {}
+    if (config.isProduction) return [];
     return [
       {
         id: 'ORD-2409',
@@ -142,12 +185,17 @@
 
   let orders = loadOrders();
 
-  // Сквозная аналитика воронок
+  // Сквозная аналитика воронок (для продакшн-студии — без фейковых демо-цифр)
   function loadAnalytics() {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.analytics);
       if (saved) return JSON.parse(saved);
     } catch (_) {}
+    if (config.isProduction) {
+      return {
+        direct: { label: 'Прямой переход / Сайт студии', visits: 1, calcs: 0, bookings: 0, games: 0, viralClicks: 0 }
+      };
+    }
     return {
       vc_article_case1:  { label: 'Статья VC.ru (Кейс №1)', visits: 148, calcs: 89, bookings: 9, games: 8, viralClicks: 14 },
       viral_footer_apex: { label: 'Вирусная плашка в калькуляторе', visits: 64, calcs: 47, bookings: 6, games: 6, viralClicks: 11 },
@@ -367,21 +415,61 @@
       .toUpperCase();
 
     document.getElementById('brandInitials').textContent = initials || 'DC';
+    const logoWrap = document.getElementById('brandLogoWrap');
+    const logoImg = document.getElementById('brandLogoImg');
+    const initialsEl = document.getElementById('brandInitials');
+    if (config.brand.logoUrl && logoWrap && logoImg) {
+      logoImg.src = config.brand.logoUrl;
+      logoImg.alt = config.brand.name;
+      logoWrap.style.display = 'flex';
+      if (initialsEl) initialsEl.style.display = 'none';
+    } else {
+      if (logoWrap) logoWrap.style.display = 'none';
+      if (initialsEl) initialsEl.style.display = '';
+    }
+
     document.getElementById('brandNameDisplay').textContent = config.brand.name;
     document.getElementById('brandRatingDisplay').textContent = config.brand.rating;
     document.getElementById('brandSubDisplay').textContent = `${config.brand.city} · ${config.brand.carsCompleted} авто`;
-    document.getElementById('ordersBadge').textContent = orders.filter((o) => o.status === 'new').length || orders.length;
+    const badgeEl = document.getElementById('ordersBadge');
+    const newCount = orders.filter((o) => o.status === 'new').length || orders.length;
+    if (badgeEl) {
+      badgeEl.textContent = newCount;
+      badgeEl.style.display = newCount > 0 ? '' : 'none';
+    }
 
-    // Вирусная плашка
-    document.getElementById('viralPlatformName').textContent = config.viral.platformName;
-    document.getElementById('viralOfferPrice').textContent = config.viral.offerPrice;
-    const deepParam = `viral_footer_${config.studioSlug}`;
-    document.getElementById('viralDeepLinkCode').textContent = deepParam;
-    document.getElementById('viralBotLink').href = `${config.viral.salesBotUrl}?start=${encodeURIComponent(deepParam)}`;
+    // Скрываем переключатель «Кабинет студии» от клиентов в продакшн-режиме
+    const modeSwitchWrap = document.getElementById('modeSwitchWrap');
+    if (modeSwitchWrap) {
+      const showAdminSwitch = !config.adminPin || hasAdminUrlFlag() || isAdminAuthorized();
+      modeSwitchWrap.style.display = showAdminSwitch ? '' : 'none';
+    }
+
+    // Скрываем вирусную плашку «Хочу такой же» на тарифе Премиум (viral.enabled === false)
+    const viralFooter = document.getElementById('viralFooter');
+    if (viralFooter) {
+      if (config.viral && config.viral.enabled === false) {
+        viralFooter.style.display = 'none';
+      } else {
+        viralFooter.style.display = '';
+        document.getElementById('viralPlatformName').textContent = config.viral.platformName;
+        document.getElementById('viralOfferPrice').textContent = config.viral.offerPrice;
+        const deepParam = `viral_footer_${config.studioSlug}`;
+        document.getElementById('viralDeepLinkCode').textContent = deepParam;
+        document.getElementById('viralBotLink').href = `${config.viral.salesBotUrl}?start=${encodeURIComponent(deepParam)}`;
+      }
+    }
+
+    // В продакшн-режиме скрываем тестовые демо-кнопки UTM в админке
+    if (config.isProduction) {
+      document.querySelectorAll('[data-sim-utm]').forEach((el) => {
+        el.style.display = 'none';
+      });
+    }
 
     // Тема мета-тега для PWA
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#07080c' : '#f3f5f9');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#121212' : '#f5f5f5');
   }
 
   function renderBodySelector() {
@@ -1016,6 +1104,19 @@
     const totalVisits = Object.values(analytics).reduce((s, a) => s + a.visits, 0);
     const totalViral = Object.values(analytics).reduce((s, a) => s + a.viralClicks, 0);
 
+    const totalCalcs = Object.values(analytics).reduce((s, a) => s + (a.calcs || 0), 0);
+    const fourthCard = config.isProduction
+      ? `<div class="kpi-card">
+          <div class="kpi-label">Расчётов на 3D-машине</div>
+          <div class="kpi-value tabular">${totalCalcs}</div>
+          <div class="kpi-sub">Клики по зонам и услугам</div>
+        </div>`
+      : `<div class="kpi-card">
+          <div class="kpi-label">Вирусные переходы B2B</div>
+          <div class="kpi-value tabular">${totalViral}</div>
+          <div class="kpi-sub">Клики «Хочу такой же»</div>
+        </div>`;
+
     document.getElementById('adminKpis').innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label">Сумма заявок в работе</div>
@@ -1023,7 +1124,7 @@
         <div class="kpi-sub">Средний чек: ${orders.length ? fmt(totalRevenue / orders.length) : '0 ₽'}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Всего заявок из PWA</div>
+        <div class="kpi-label">Всего заявок</div>
         <div class="kpi-value tabular">${orders.length}</div>
         <div class="kpi-sub">${newCount} новых ждут ответа</div>
       </div>
@@ -1032,11 +1133,7 @@
         <div class="kpi-value tabular">${totalVisits}</div>
         <div class="kpi-sub">Сквозной UTM-трекинг активен</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Вирусные переходы B2B</div>
-        <div class="kpi-value tabular">${totalViral}</div>
-        <div class="kpi-sub">Клики «Хочу такой же»</div>
-      </div>`;
+      ${fourthCard}`;
   }
 
   const STATUS_MAP = {
@@ -1049,7 +1146,7 @@
   function renderAdminOrders() {
     const container = document.getElementById('adminTabOrders');
     if (!orders.length) {
-      container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted);">Заявок пока нет. Создайте тестовую в Конфигураторе!</div>';
+      container.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted);">Пока нет входящих заявок. Как только клиент оформит расчёт, заявка сразу появится здесь и прилетит в ваш Telegram.</div>';
       return;
     }
 
@@ -1218,7 +1315,8 @@
       renderAllClient();
     });
 
-    document.getElementById('modeAdminBtn').addEventListener('click', () => {
+    function openAdminMode() {
+      if (!requestAdminAccess()) return;
       state.mode = 'admin';
       document.getElementById('modeAdminBtn').classList.add('active');
       document.getElementById('modeClientBtn').classList.remove('active');
@@ -1226,7 +1324,25 @@
       document.getElementById('adminPanel').classList.add('active');
       document.getElementById('summaryDock').style.display = 'none';
       renderAdmin();
-    });
+    }
+
+    document.getElementById('modeAdminBtn').addEventListener('click', openAdminMode);
+
+    // Секретный вход для владельца студии: 5 быстрых кликов по логотипу
+    let logoClicks = 0;
+    let logoClickTimer = null;
+    const brandBlock = document.getElementById('brandBlock');
+    if (brandBlock && config.adminPin) {
+      brandBlock.addEventListener('click', () => {
+        logoClicks += 1;
+        clearTimeout(logoClickTimer);
+        logoClickTimer = setTimeout(() => { logoClicks = 0; }, 1800);
+        if (logoClicks >= 5) {
+          logoClicks = 0;
+          openAdminMode();
+        }
+      });
+    }
 
     // Переключатель темы Dark Box / Apple Showroom
     document.getElementById('themeToggleBtn').addEventListener('click', () => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'detailcalc-pwa-v5';
+const CACHE_NAME = 'detailcalc-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ const ASSETS = [
   './config.js',
   './app.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './artton-logo.png'
 ];
 
 self.addEventListener('install', (event) => {

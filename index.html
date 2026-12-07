@@ -10,7 +10,7 @@
   <meta name="description" content="Рассчитайте точную стоимость оклейки полиуретановой плёнкой, полировки, керамики и химчистки вашего авто за 30 секунд." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -19,8 +19,11 @@
   <div class="app-shell">
     <!-- TOP BAR -->
     <header class="topbar">
-      <div class="brand-block">
+      <div class="brand-block" id="brandBlock">
         <div class="brand-mark" id="brandInitials">AD</div>
+        <div class="brand-logo-wrap" id="brandLogoWrap">
+          <img class="brand-logo-img" id="brandLogoImg" src="" alt="Логотип студии" />
+        </div>
         <div>
           <div class="brand-title">
             <span id="brandNameDisplay">APEX DETAILING</span>
@@ -31,7 +34,7 @@
       </div>
 
       <div class="topbar-controls">
-        <div class="segmented" role="tablist" aria-label="Режим работы">
+        <div class="segmented" id="modeSwitchWrap" role="tablist" aria-label="Режим работы">
           <button class="seg-btn active" id="modeClientBtn" type="button">
             <span>Конфигуратор</span>
           </button>
@@ -770,7 +773,7 @@
     </div>
   </div>
 
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
+  <script src="./config.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

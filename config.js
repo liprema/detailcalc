@@ -211,6 +211,8 @@ window.DETAILCALC_PRESETS = {
 
   artton: {
     studioSlug: "artton_ufa",
+    isProduction: true,
+    adminPin: "7141",
     brand: {
       name: "АРТТОН ДЕТЕЙЛИНГ",
       tagline: "Тонировка · Бронирование · Автостёкла · Bi-LED свет",
@@ -220,12 +222,13 @@ window.DETAILCALC_PRESETS = {
       carsCompleted: "3 500+",
       phone: "+7 (917) 755-71-41",
       telegram: "@artton_main",
+      logoUrl: "./artton-logo.png",
       accentPreset: "artton",
-      defaultTheme: "dark"
+      defaultTheme: "light"
     },
     bodyTypes: [
       { id: "sedan", label: "Отечественный / Седан", subtitle: "Lada, Kia Rio, Camry, BMW 3/5", mult: 1.0 },
-      { id: "suv", label: "Иномарка / Паркетник", subtitle: "Tiguan, Geely, Sportage, X3", mult: 1.17 },
+      { id: "suv", label: "Иномарка / Паркетник", subtitle: "Haval, Geely, Tiguan, Sportage", mult: 1.17 },
       { id: "xl", label: "Внедорожник / XL", subtitle: "RAV4, Touareg, Land Cruiser, X5", mult: 1.33 }
     ],
     finishes: [
@@ -233,12 +236,12 @@ window.DETAILCALC_PRESETS = {
       { id: "satin", label: "Премиум (LLumar / Усиленный PPF)", badge: "Максимум защиты", mult: 1.25 }
     ],
     zones: [
-      { id: "bumper_front", name: "Передний бампер + фары (броня)", short: "Бампер + фары", price: 21000, hours: 5, category: "ppf", desc: "Бронирование бампера (15–25 т₽) и оптики (от 6 000 ₽)" },
+      { id: "bumper_front", name: "Передний бампер + оптика (броня)", short: "Бампер + фары", price: 21000, hours: 5, category: "ppf", desc: "Бронирование бампера (15–25 т₽) и оптики (от 6 000 ₽)" },
       { id: "hood", name: "Бронирование капота полностью", short: "Капот", price: 16000, hours: 4, category: "ppf", desc: "Полная защита капота (16–22 т₽; возможна полоса от 7 500 ₽)" },
-      { id: "fenders_front", name: "Крылья + зеркала + передние стойки", short: "Крылья + стойки", price: 23000, hours: 5, category: "ppf", desc: "Крылья полностью (16–22 т₽), зеркала (от 3 500 ₽), стойки (3 500 ₽)" },
+      { id: "fenders_front", name: "Крылья + зеркала + передние стойки", short: "Крылья + стойки", price: 23000, hours: 5, category: "ppf", desc: "Крылья полностью (16–22 т₽; частично 5 т₽), зеркала (от 3 500 ₽), стойки (3 500 ₽)" },
       { id: "roof", name: "Броня лобового + полоса на крышу", short: "Лобовое + крыша", price: 21500, hours: 4, category: "ppf", desc: "Бронирование лобового стекла (18–20 т₽) + полоса на крышу (3 500 ₽)" },
       { id: "doors", name: "Пороги (4 шт.) + под ручками + стойки", short: "Пороги + ручки", price: 9500, hours: 3, category: "ppf", desc: "Внутренние пороги (4 т₽), под ручками (1 500 ₽), рояльный лак 4 шт. (4 т₽)" },
-      { id: "rear", name: "Тонировка задней полусферы + погрузка", short: "Задняя полусфера", price: 7500, hours: 3, category: "ppf", desc: "Тонировка Sun Control от 6 000 ₽ (LLumar от 10 000 ₽) + зона погрузки" },
+      { id: "rear", name: "Тонировка задней полусферы + погрузка", short: "Задняя полусфера", price: 7500, hours: 3, category: "ppf", desc: "Тонировка Sun Control от 6 000 ₽ (LLumar от 10 000 ₽) + зона погрузки (1 500–2 500 ₽)" },
       { id: "interior", name: "Тонировка передних стёкол + лобового", short: "Перед + лобовое", price: 7500, hours: 2, category: "interior", desc: "Передние стёкла (от 3 000 ₽) + лобовое атермальная 80% (от 3 500 ₽)" }
     ],
     extras: [
@@ -253,40 +256,40 @@ window.DETAILCALC_PRESETS = {
     ],
     packages: [
       {
-        id: "risk",
-        name: "Комплекс «Фронтальная часть»",
-        badge: "Хит · 45–50 т₽",
-        desc: "Бампер, фары, капот, крылья, зеркала и стойки",
-        zones: ["bumper_front", "hood", "fenders_front"],
+        id: "gold_pkg",
+        name: "GOLD · Ключевые зоны",
+        badge: "От 35 000 ₽ · Подарок",
+        desc: "Капот, крылья частично, оптика, зеркала, стойки, полоса на крышу, под ручками + В ПОДАРОК зона погрузки",
+        zones: ["hood", "fenders_front"],
         extras: [],
-        discount: 0.22
+        discount: 0.10
+      },
+      {
+        id: "platinum_pkg",
+        name: "PLATINUM · Без бампера",
+        badge: "От 45 000 ₽ · Подарок",
+        desc: "Капот, крылья, оптика, зеркала, стойки, полоса на крышу, под ручками, погрузка + В ПОДАРОК пороги внутренние",
+        zones: ["hood", "fenders_front", "doors"],
+        extras: [],
+        discount: 0.08
+      },
+      {
+        id: "max_pkg",
+        name: "MAX · Максимальная защита",
+        badge: "От 75 000 ₽ · 2 подарка",
+        desc: "Капот, бампер, крылья, оптика, зеркала, стойки, полоса на крышу, под ручками + В ПОДАРОК зона погрузки и пороги",
+        zones: ["bumper_front", "hood", "fenders_front", "roof"],
+        extras: [],
+        discount: 0.08
       },
       {
         id: "full_ppf",
         name: "Полная оклейка кузова",
-        badge: "Лобовое в подарок!",
-        desc: "Полная защита кузова от 180 т₽ + броня лобового в подарок",
+        badge: "От 180 т₽ · Лобовое в подарок!",
+        desc: "Полная защита всего кузова полиуретановой плёнкой + бронирование лобового стекла в подарок",
         zones: ["bumper_front", "hood", "fenders_front", "roof", "doors", "rear"],
         extras: [],
-        discount: 0.12
-      },
-      {
-        id: "shine",
-        name: "Тонировка + Полировка кузова",
-        badge: "Обновление · −10%",
-        desc: "Задняя полусфера, передние стёкла + восстановительная полировка",
-        zones: ["rear", "interior"],
-        extras: ["ceramic"],
         discount: 0.10
-      },
-      {
-        id: "vip",
-        name: "Идеальный свет + Защита",
-        badge: "Топ · −8%",
-        desc: "Bi-LED линзы + реставрация/броня фар + защитная сетка",
-        zones: ["bumper_front"],
-        extras: ["biled", "optics", "grid"],
-        discount: 0.08
       }
     ],
     game: {

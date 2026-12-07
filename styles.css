@@ -29,12 +29,6 @@
 [data-accent="blue"]    { --accent: #3b82f6; --accent-2: #60a5fa; --accent-soft: rgba(59,130,246,0.16); --accent-glow: rgba(59,130,246,0.44); --accent-text: #ffffff; }
 [data-accent="red"]     { --accent: #ef4444; --accent-2: #fb7185; --accent-soft: rgba(239,68,68,0.15);  --accent-glow: rgba(239,68,68,0.42);  --accent-text: #ffffff; }
 [data-accent="emerald"] { --accent: #10b981; --accent-2: #34d399; --accent-soft: rgba(16,185,129,0.15); --accent-glow: rgba(16,185,129,0.42); --accent-text: #04150e; }
-[data-accent="aac"]     { --accent: #ed1c24; --accent-2: #ff2e2e; --accent-soft: rgba(237,28,36,0.16);  --accent-glow: rgba(255,46,46,0.44);  --accent-text: #ffffff; --ppf-stroke: #ff2e2e; --ppf-fill: rgba(237,28,36,0.24); }
-[data-theme="dark"][data-accent="aac"] { --bg: #141414; --bg-elevated: #1e1e1e; --surface: rgba(30, 30, 30, 0.88); --surface-solid: #1e1e1e; --surface-hover: rgba(46, 46, 46, 0.95); }
-[data-theme="light"][data-accent="aac"] { --bg: #e6edea; --bg-elevated: #ffffff; --surface: rgba(255, 255, 255, 0.92); --surface-solid: #ffffff; --surface-hover: #f5f7f6; }
-[data-accent="artton"]  { --accent: #e3000f; --accent-2: #ff1e2d; --accent-soft: rgba(227,0,15,0.16);   --accent-glow: rgba(255,3,19,0.42);   --accent-text: #ffffff; --ppf-stroke: #ff1e2d; --ppf-fill: rgba(227,0,15,0.24); }
-[data-theme="dark"][data-accent="artton"]  { --bg: #121212; --bg-elevated: #1c1c1c; --surface: rgba(30, 30, 30, 0.90); --surface-solid: #1e1e1e; --surface-hover: rgba(46, 46, 46, 0.96); }
-[data-theme="light"][data-accent="artton"] { --bg: #f5f5f5; --bg-elevated: #ffffff; --surface: rgba(255, 255, 255, 0.94); --surface-solid: #ffffff; --surface-hover: #f9f9f9; }
 
 /* Dark Studio Box Theme */
 [data-theme="dark"] {
@@ -88,6 +82,84 @@
   --car-glass-2: #334155;
   --car-stroke: rgba(15, 23, 42, 0.32);
   --car-detail: rgba(15, 23, 42, 0.14);
+}
+
+/* Brand-specific overrides (placed AFTER theme blocks so they always win!) */
+[data-accent="aac"] {
+  --accent: #ed1c24;
+  --accent-2: #ff2e2e;
+  --accent-soft: rgba(237, 28, 36, 0.14);
+  --accent-glow: rgba(255, 46, 46, 0.42);
+  --accent-text: #ffffff;
+  --ppf-stroke: #ff2e2e;
+  --ppf-fill: rgba(237, 28, 36, 0.24);
+}
+[data-theme="dark"][data-accent="aac"] {
+  --bg: #141414;
+  --bg-elevated: #1e1e1e;
+  --surface: rgba(30, 30, 30, 0.90);
+  --surface-solid: #1e1e1e;
+  --surface-hover: rgba(46, 46, 46, 0.96);
+  --stage-bg: radial-gradient(120% 80% at 50% 0%, #2a181a 0%, #161616 55%, #0f0f0f 100%);
+}
+[data-theme="light"][data-accent="aac"] {
+  --bg: #e6edea;
+  --bg-elevated: #ffffff;
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-solid: #ffffff;
+  --surface-hover: #f5f7f6;
+  --stage-bg: radial-gradient(120% 80% at 50% 0%, #ffffff 0%, #eff3f1 60%, #e1e9e5 100%);
+}
+
+[data-accent="artton"] {
+  --accent: #e3000f;
+  --accent-2: #c4000d;
+  --accent-soft: rgba(227, 0, 15, 0.11);
+  --accent-glow: rgba(227, 0, 15, 0.36);
+  --accent-text: #ffffff;
+  --ppf-stroke: #e3000f;
+  --ppf-fill: rgba(227, 0, 15, 0.24);
+  --interior-stroke: #222222;
+  --interior-fill: rgba(34, 34, 34, 0.16);
+}
+[data-theme="light"][data-accent="artton"] {
+  --bg: #f5f5f5;
+  --bg-elevated: #ffffff;
+  --surface: rgba(255, 255, 255, 0.96);
+  --surface-solid: #ffffff;
+  --surface-hover: #fafafa;
+  --border: rgba(34, 34, 34, 0.10);
+  --border-strong: rgba(34, 34, 34, 0.18);
+  --text: #181818;
+  --text-muted: #525252;
+  --text-dim: #8a8a8a;
+  --stage-bg: radial-gradient(120% 80% at 50% 0%, #ffffff 0%, #f6f6f6 60%, #eaeaea 100%);
+}
+[data-theme="dark"][data-accent="artton"] {
+  --bg: #111111;
+  --bg-elevated: #1b1b1b;
+  --surface: rgba(28, 28, 28, 0.92);
+  --surface-solid: #1c1c1c;
+  --surface-hover: rgba(44, 44, 44, 0.96);
+  --stage-bg: radial-gradient(120% 80% at 50% 0%, #2a1416 0%, #151515 55%, #0d0d0d 100%);
+}
+
+.brand-logo-wrap {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 5px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.brand-logo-img {
+  height: 36px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 * {
