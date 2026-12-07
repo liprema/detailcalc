@@ -120,8 +120,8 @@
     theme: config.brand.defaultTheme || 'dark',
     bodyType: 'suv', // По умолчанию Кроссовер — самый частый класс в детейлинге
     finish: 'gloss',
-    selectedZones: new Set(['bumper_front', 'hood', 'fenders_front']),
-    selectedExtras: new Set(['ceramic']),
+    selectedZones: new Set(),
+    selectedExtras: new Set(),
     activePackageId: null,
     uploadedPhotos: [],
     currentOrderId: null,
