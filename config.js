@@ -225,7 +225,7 @@ window.DETAILCALC_PRESETS = {
       telegram: "@artton_main",
       logoUrl: "./artton-logo.png",
       accentPreset: "artton",
-      defaultTheme: "dark"
+      defaultTheme: "light"
     },
     bodyTypes: [
       { id: "sedan", label: "Отечественный / Седан", subtitle: "Lada, Kia Rio, Camry, BMW 3/5", mult: 1.0 },
