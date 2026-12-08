@@ -118,7 +118,7 @@
     adminTab: 'orders', // orders | branding | analytics
     view: 'top', // top | side
     theme: config.brand.defaultTheme || 'dark',
-    bodyType: 'suv', // По умолчанию Кроссовер — самый частый класс в детейлинге
+    bodyType: config.defaultBodyType || 'suv', // По умолчанию Кроссовер (или класс из пресета)
     finish: 'gloss',
     selectedZones: new Set(),
     selectedExtras: new Set(),
